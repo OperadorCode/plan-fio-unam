@@ -401,7 +401,14 @@ export const creditos2025 = {
           bloque: "CC",
         },
         {
-          cuatrimestre: "",
+          cuatrimestre: "2º C.",
+          codigo: "OP",
+          nombre: "Optativas",
+          HPS: 4, HPT: 60, HAT: 60, CHT: 120, CRE: 4,
+          bloque: "CC",
+        },
+        {
+          cuatrimestre: "Anual",
           codigo: "IN0500",
           nombre: "Trabajo Final de Graduación",
           HPS: 0, HPT: 90, HAT: 780, CHT: 870, CRE: 6,
@@ -409,11 +416,22 @@ export const creditos2025 = {
         },
       ],
     },
+    {
+      anio: "Final",
+      asignaturas: [
+        {
+          codigo: "PPS",
+          nombre: "Práctica Profesional Supervisada",
+          HPS: null, HPT: 180, HAT: 360, CHT: 540, CRE: 18,
+          bloque: "TA",
+        },
+      ],
+    },
   ],
   totales_plan_estudios: {
-    HPT_total: 3375,
-    HAT_total: 5939,
-    CHT_total: 9314,
-    CRE_total: 278,
+    HPT_total: 3615,
+    HAT_total: 6359,
+    CHT_total: 9974,
+    CRE_total: 300,
   },
 };

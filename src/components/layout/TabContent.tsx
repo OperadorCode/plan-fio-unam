@@ -1,9 +1,13 @@
-import React, { Suspense, lazy } from "react";
-import YearTable from "../features/academic/YearTable";
+import React, { Suspense, lazy, useState, useMemo } from "react";
+import YearTable, { type CourseFilterMode } from "../features/academic/YearTable";
 import { LoadingScreen } from "../common/LoadingScreen";
 import TransitionTabErrorBoundary from "../common/TransitionTabErrorBoundary";
 import ExamPlannerErrorBoundary from "../common/ExamPlannerErrorBoundary";
 import MapErrorBoundary from "../common/MapErrorBoundary";
+import { TRANSITION_METADATA } from "../../data/careers/metadata";
+import { useAppStore } from "../../store/useAppStore";
+import { usePlanCourses } from "../../hooks/usePlanCourses";
+import { getMissingPrerequisites } from "../../utils/logic";
 import type { StudyPlan } from "../../types";
 
 const CareerMap = lazy(() => import("../features/academic/CareerMap"));
@@ -16,8 +20,6 @@ const EquivalenciesView = lazy(
 const Calendar = lazy(() => import("../features/planner/Calendar"));
 const ExamPlanner = lazy(() => import("../features/planner/ExamPlanner"));
 
-import { useTransitionData } from "../../hooks/useTransitionData";
-
 interface TabContentProps {
   activeTab: "table" | "map" | "transition" | "equivalencies" | "agenda";
   currentPlan: StudyPlan;
@@ -27,16 +29,92 @@ interface TabContentProps {
 export const TabContent: React.FC<TabContentProps> = ({
   activeTab,
   currentPlan,
+  careerId,
 }) => {
-  const { hasTransition, data } = useTransitionData();
+  const hasTransition = Boolean(TRANSITION_METADATA[careerId]);
+  const [filterMode, setFilterMode] = useState<CourseFilterMode>("all");
+  const courseStatus = useAppStore((s) => s.courseStatus);
+  const { allCourses, allCoursesById } = usePlanCourses();
+
+  const filterCounts = useMemo(() => {
+    let available = 0;
+    let regular = 0;
+    let approved = 0;
+
+    allCourses.forEach((c) => {
+      const st = courseStatus[c.id];
+      if (st === "approved") approved++;
+      else if (st === "regular") regular++;
+      else {
+        const m = getMissingPrerequisites(
+          c,
+          true,
+          courseStatus,
+          allCoursesById,
+          currentPlan
+        );
+        if (m.regular.length === 0 && m.approved.length === 0) available++;
+      }
+    });
+
+    return {
+      all: allCourses.length,
+      available,
+      regular,
+      approved,
+    };
+  }, [allCourses, allCoursesById, courseStatus, currentPlan]);
+
+  const filterOptions: { id: CourseFilterMode; label: string; count: number }[] = [
+    { id: "all", label: "Todas", count: filterCounts.all },
+    { id: "available", label: "Disponibles", count: filterCounts.available },
+    { id: "regular", label: "Regulares", count: filterCounts.regular },
+    { id: "approved", label: "Aprobadas", count: filterCounts.approved },
+  ];
 
   return (
     <div className="animate-fade-in min-h-[500px] flex flex-col">
       {activeTab === "table" && (
-        <div className="space-y-8 animate-fade-in">
-          {Object.entries(currentPlan.coursesData).map(([year, courses]) => (
-            <YearTable key={year} year={year} courses={courses} />
-          ))}
+        <div className="space-y-5 animate-fade-in">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {filterOptions.map((opt) => {
+              const active = filterMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setFilterMode(opt.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
+                    active
+                      ? "bg-blue-600 border-blue-600 text-white shadow-sm"
+                      : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/60"
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+                    }`}
+                  >
+                    {opt.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-6">
+            {Object.entries(currentPlan.coursesData).map(([year, courses]) => (
+              <YearTable
+                key={year}
+                year={year}
+                courses={courses}
+                filterMode={filterMode}
+              />
+            ))}
+          </div>
         </div>
       )}
 
@@ -56,7 +134,7 @@ export const TabContent: React.FC<TabContentProps> = ({
         </div>
       )}
 
-      {activeTab === "transition" && hasTransition && (data?.equivalencies?.length ?? 0) > 0 && (
+      {activeTab === "transition" && hasTransition && (
         <Suspense
           fallback={
             <div className="flex items-center justify-center min-h-[400px]">
@@ -70,7 +148,7 @@ export const TabContent: React.FC<TabContentProps> = ({
         </Suspense>
       )}
 
-      {activeTab === "equivalencies" && hasTransition && (data?.equivalencies?.length ?? 0) > 0 && (
+      {activeTab === "equivalencies" && hasTransition && (
         <Suspense
           fallback={
             <div className="flex items-center justify-center min-h-[400px]">
@@ -86,7 +164,6 @@ export const TabContent: React.FC<TabContentProps> = ({
 
       {activeTab === "agenda" && (
         <div className="space-y-8">
-          {/* Exámenes */}
           <div className="w-full">
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 md:p-6">
               <div className="mb-4 md:mb-6">
@@ -112,7 +189,6 @@ export const TabContent: React.FC<TabContentProps> = ({
             </div>
           </div>
 
-          {/* Calendario */}
           <Suspense
             fallback={
               <div className="flex items-center justify-center min-h-[400px]">

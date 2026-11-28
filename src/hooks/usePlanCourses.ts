@@ -9,15 +9,16 @@
 import { useMemo } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { usePlanContext } from "../context/PlanContext";
-import { allPlans, getPlanForCareer } from "../data/careers";
+import { getCachedStudyPlan } from "../data/careers/planLoader";
 import { buildUnlocksMap, calculateCriticality } from "../utils/logic";
-import type { Course } from "../types";
+import type { Course, StudyPlan } from "../types";
 
 interface PlanCoursesData {
   allCourses: Course[];
   allCoursesById: Record<string, Course>;
   unlocksMap: ReturnType<typeof buildUnlocksMap>;
   criticalityMap: Record<string, number>;
+  currentPlan: StudyPlan | null;
 }
 
 export const usePlanCourses = (): PlanCoursesData => {
@@ -26,17 +27,19 @@ export const usePlanCourses = (): PlanCoursesData => {
   const selectedElectives = useAppStore((state) => state.selectedElectives);
   const { currentPlan } = usePlanContext();
 
+  const resolvedPlan = useMemo(
+    () => currentPlan || getCachedStudyPlan(activePlanId, careerId) || null,
+    [currentPlan, activePlanId, careerId]
+  );
+
   const allCourses = useMemo(() => {
-    if (!currentPlan) return [];
+    if (!resolvedPlan) return [];
 
-
-    const plan = allPlans[activePlanId] || getPlanForCareer(careerId);
-
-    const rawCourses = Object.values(currentPlan.coursesData).flat();
+    const rawCourses = Object.values(resolvedPlan.coursesData).flat();
 
     return rawCourses.map((c) => {
       if (c.isElectiveSlot && selectedElectives[c.id]) {
-        const optionData = plan?.electivesData?.[c.electiveGroup!]?.find(
+        const optionData = resolvedPlan.electivesData?.[c.electiveGroup!]?.find(
           (o) => o.id === selectedElectives[c.id]
         );
 
@@ -46,7 +49,7 @@ export const usePlanCourses = (): PlanCoursesData => {
       }
       return c;
     });
-  }, [currentPlan, careerId, activePlanId, selectedElectives]);
+  }, [resolvedPlan, selectedElectives]);
 
   const allCoursesById = useMemo(() => {
     const map: Record<string, Course> = {};
@@ -73,5 +76,6 @@ export const usePlanCourses = (): PlanCoursesData => {
     allCoursesById,
     unlocksMap,
     criticalityMap,
+    currentPlan: resolvedPlan,
   };
 };

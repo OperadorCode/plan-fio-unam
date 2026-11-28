@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
         "¿Estás seguro? Se borrará todo tu progreso guardado para intentar arreglar el error."
       )
     ) {
-      localStorage.clear();
+      localStorage.removeItem("planificador-storage");
       window.location.reload();
     }
   };

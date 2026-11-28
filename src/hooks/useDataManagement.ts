@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAppStore } from "../store/useAppStore";
-import { BackupFileSchema } from "../schemas/backupSchema";
-import { careersRegistry } from "../data/careers";
+import { careersRegistry, DEFAULT_PLAN_BY_CAREER } from "../data/careers/metadata";
+import { loadStudyPlan } from "../data/careers/planLoader";
 
 export const useDataManagement = () => {
   const state = useAppStore();
@@ -14,8 +14,17 @@ export const useDataManagement = () => {
     setImportError(null);
 
     try {
+      const mergedProfiles = {
+        ...state.planProfiles,
+        [state.activePlanId]: {
+          courseStatus: state.courseStatus,
+          selectedElectives: state.selectedElectives,
+          examPlan: state.examPlan,
+        },
+      };
+
       const backup = {
-        version: 1,
+        version: 2,
         timestamp: new Date().toISOString(),
         data: {
           careerId: state.careerId,
@@ -23,8 +32,9 @@ export const useDataManagement = () => {
           courseStatus: state.courseStatus,
           selectedElectives: state.selectedElectives,
           examPlan: state.examPlan,
-          notes: state.notes,
           calendarEvents: state.calendarEvents,
+          planProfiles: mergedProfiles,
+          customExamTurns: state.customExamTurns,
         },
       };
 
@@ -66,7 +76,7 @@ export const useDataManagement = () => {
 
       const reader = new FileReader();
 
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const content = e.target?.result as string;
           let parsed: unknown;
@@ -80,13 +90,16 @@ export const useDataManagement = () => {
             return;
           }
 
+          const { BackupFileSchema } = await import("../schemas/backupSchema");
           const result = BackupFileSchema.safeParse(parsed);
 
           if (!result.success) {
-            console.error(
-              "[DataManagement] Schema validation error:",
-              result.error
-            );
+            if (import.meta.env.DEV) {
+              console.error(
+                "[DataManagement] Schema validation error:",
+                result.error
+              );
+            }
             const firstError = result.error.issues[0];
             const message = `Archivo inválido: ${firstError.path.join(".")} - ${
               firstError.message
@@ -97,23 +110,65 @@ export const useDataManagement = () => {
           }
 
           const { data } = result.data;
+          const careerMeta = careersRegistry[data.careerId];
 
-          if (!careersRegistry[data.careerId]) {
+          if (!careerMeta) {
             const message = `La carrera '${data.careerId}' no existe en el sistema.`;
             setImportError(message);
             resolve({ success: false, message });
             return;
           }
 
-          state.loadBackup({
-            careerId: data.careerId,
-            activePlanId: data.activePlanId,
-            courseStatus: data.courseStatus,
-            selectedElectives: data.selectedElectives || {},
-            examPlan: data.examPlan || {},
-            notes: data.notes || {},
-            calendarEvents: data.calendarEvents || {},
-          });
+          const resolvedPlanId =
+            data.activePlanId ||
+            DEFAULT_PLAN_BY_CAREER[data.careerId] ||
+            careerMeta.availablePlans[0];
+
+          if (
+            data.activePlanId &&
+            Array.isArray(careerMeta.availablePlans) &&
+            !careerMeta.availablePlans.includes(data.activePlanId)
+          ) {
+            const message = `El plan '${data.activePlanId}' no corresponde a la carrera '${data.careerId}'.`;
+            setImportError(message);
+            resolve({ success: false, message });
+            return;
+          }
+
+          const targetPlan = await loadStudyPlan(resolvedPlanId, data.careerId);
+
+          if (data.planProfiles) {
+            await Promise.all(
+              Object.keys(data.planProfiles).map((pid) => loadStudyPlan(pid))
+            );
+          }
+
+          const normalizedProfiles = data.planProfiles
+            ? Object.fromEntries(
+                Object.entries(data.planProfiles).map(([pid, prof]) => [
+                  pid,
+                  {
+                    courseStatus: prof.courseStatus,
+                    selectedElectives: prof.selectedElectives || {},
+                    examPlan: prof.examPlan || {},
+                  },
+                ])
+              )
+            : undefined;
+
+          state.loadBackup(
+            {
+              careerId: data.careerId,
+              activePlanId: resolvedPlanId,
+              courseStatus: data.courseStatus,
+              selectedElectives: data.selectedElectives || {},
+              examPlan: data.examPlan || {},
+              calendarEvents: data.calendarEvents || {},
+              planProfiles: normalizedProfiles,
+              customExamTurns: data.customExamTurns,
+            },
+            targetPlan
+          );
 
           const message = "Datos restaurados correctamente.";
           resolve({ success: true, message });

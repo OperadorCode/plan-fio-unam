@@ -75,7 +75,7 @@ export const electronicaEquivalencias: EquivalenceRule[] = [
   },
   {
     targetId: "ET0215",
-    targetName: "Automatización 1",
+    targetName: "Automatismos 1",
     sourceIds: ["ET344"],
     type: "DIRECTA",
   },
@@ -105,7 +105,7 @@ export const electronicaEquivalencias: EquivalenceRule[] = [
   },
   {
     targetId: "ET0225",
-    targetName: "Automatización 2",
+    targetName: "Automatismos 2",
     sourceIds: ["ET545"],
     type: "DIRECTA",
   },
@@ -256,28 +256,21 @@ export const electronicaEquivalencias: EquivalenceRule[] = [
   {
     targetId: "OP",
     targetName: "Optativa",
-    sourceIds: [],
+    sourceIds: ["ET161"],
     type: "DIRECTA",
-    note: "(*)Tener aprobadas ET161 (Ingeniería y Sociedad) y/o ET261 (Ingeniería e Industrias) del Plan 2013 te permite pedir equivalencia para cubrir las horas de la materia Optativa en el Plan 2025 (Nuevo Plan).",
+    note: "(*) Tener aprobadas ET161 (Ingeniería y Sociedad) y/o ET261 (Ingeniería e Industrias) del Plan 2013 permite solicitar equivalencia para cubrir las horas de la materia Optativa en el Plan 2025 (Res. CS Nº 073/2025).",
+  },
+  {
+    targetId: "OP",
+    targetName: "Optativa",
+    sourceIds: ["ET261"],
+    type: "DIRECTA",
+    note: "(*) Tener aprobadas ET161 (Ingeniería y Sociedad) y/o ET261 (Ingeniería e Industrias) del Plan 2013 permite solicitar equivalencia para cubrir las horas de la materia Optativa en el Plan 2025 (Res. CS Nº 073/2025).",
   },
   {
     targetId: "PPS",
     targetName: "Práctica Profesional Supervisada",
     sourceIds: ["PPS"],
     type: "DIRECTA",
-  },
-  {
-    targetId: "-",
-    targetName: "Ingeniería y Sociedad",
-    sourceIds: ["ET161"],
-    type: "DIRECTA",
-    note: "(*)Tener aprobadas ET161 (Ingeniería y Sociedad) y/o ET261 (Ingeniería e Industrias) del Plan 2013 te permite pedir equivalencia para cubrir las horas de la materia Optativa en el Plan 2025 (Nuevo Plan).",
-  },
-  {
-    targetId: "-",
-    targetName: "Ingeniería e Industrias",
-    sourceIds: ["ET261"],
-    type: "DIRECTA",
-    note: "(*)Tener aprobadas ET161 (Ingeniería y Sociedad) y/o ET261 (Ingeniería e Industrias) del Plan 2013 te permite pedir equivalencia para cubrir las horas de la materia Optativa en el Plan 2025 (Nuevo Plan).",
   },
 ];

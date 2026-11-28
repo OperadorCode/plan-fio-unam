@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { useAppStore } from "../store/useAppStore";
-import { allPlans } from "../data/careers";
-import type { Course } from "../types";
+import type { Course, StudyPlan } from "../types";
 
 export interface OriginCourseMeta {
   name: string;
@@ -16,15 +14,12 @@ export interface TargetCourseMeta {
   block: string;
 }
 
-export const useCareerMetadata = () => {
-  const careerId = useAppStore((state) => state.careerId);
-
+export const useCareerMetadata = (
+  originPlan?: StudyPlan | null,
+  targetPlan?: StudyPlan | null
+) => {
   const originCourseMeta = useMemo(() => {
-    const originPlan = Object.values(allPlans).find(
-      (p) => p.careerId === careerId && p.year !== 2025
-    );
     const meta: Record<string, OriginCourseMeta> = {};
-
     if (originPlan) {
       Object.entries(originPlan.coursesData).forEach(([year, courses]) => {
         courses.forEach((c: Course) => {
@@ -38,15 +33,12 @@ export const useCareerMetadata = () => {
       });
     }
     return meta;
-  }, [careerId]);
+  }, [originPlan]);
 
   const targetCourseMeta = useMemo(() => {
-    const planId = `${careerId}-2025`;
-    const plan = allPlans[planId];
     const meta: Record<string, TargetCourseMeta> = {};
-
-    if (plan) {
-      Object.entries(plan.coursesData).forEach(([, courses]) => {
+    if (targetPlan) {
+      Object.entries(targetPlan.coursesData).forEach(([, courses]) => {
         courses.forEach((c: Course) => {
           meta[c.id] = {
             name: c.name,
@@ -57,7 +49,7 @@ export const useCareerMetadata = () => {
       });
     }
     return meta;
-  }, [careerId]);
+  }, [targetPlan]);
 
   return { originCourseMeta, targetCourseMeta };
 };

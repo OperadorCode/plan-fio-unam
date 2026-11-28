@@ -5,7 +5,7 @@ export const civil2013: StudyPlan = {
   careerId: "civil",
   name: "Ingeniería Civil",
   year: 2013,
-  active: true,
+  active: false,
   coursesData: {
     // 1ER AÑO
     "1": [
@@ -141,7 +141,7 @@ export const civil2013: StudyPlan = {
         hours: 45,
         requiredRegularToCourse: ["CI211"],
         requiredApprovedToCourse: ["CI111", "CI112"],
-        requiredApprovedToFinal: ["CI211"],
+        requiredApprovedToFinal: ["CI211", "CI212"],
       },
       {
         id: "CI261",
@@ -416,9 +416,9 @@ export const civil2013: StudyPlan = {
         name: "Dirección de Empresas y Control de Gestión",
         regimen: "2º C.",
         hours: 90,
-        requiredRegularToCourse: ["CI466"],
+        requiredRegularToCourse: ["CI466", "CI551"],
         requiredApprovedToCourse: [],
-        requiredApprovedToFinal: ["CI466"],
+        requiredApprovedToFinal: ["CI466", "CI551"],
       },
       {
         id: "CI558",
@@ -428,6 +428,15 @@ export const civil2013: StudyPlan = {
         requiredRegularToCourse: ["CI551", "CI552", "CI553", "CI554"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ALL"],
+      },
+      {
+        id: "PPS",
+        name: "Práctica Profesional Supervisada",
+        regimen: "Anual",
+        hours: 200,
+        requiredRegularToCourse: [],
+        requiredApprovedToCourse: [],
+        requiredApprovedToFinal: [],
       },
     ],
   },

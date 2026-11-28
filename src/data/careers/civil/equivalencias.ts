@@ -239,7 +239,7 @@ export const civilEquivalencias: EquivalenceRule[] = [
   {
     targetId: "CI0424",
     targetName: "Ingeniería del Transporte",
-    sourceIds: ["CI553"], // Ingeniería del Transporte (Corregido de C1353 que era caminos 1)
+    sourceIds: ["CI553"], // Ingeniería del Transporte
     type: "DIRECTA",
   },
   {
@@ -305,9 +305,16 @@ export const civilEquivalencias: EquivalenceRule[] = [
     type: "DIRECTA",
   },
   {
-    targetId: "PPS001",
+    targetId: "OP",
+    targetName: "Asignatura Optativa",
+    sourceIds: ["CI469"], // Inglés 2
+    type: "DIRECTA",
+    note: "(*) Quienes hayan aprobado CI469 (Inglés 2) del Plan 2013 podrán solicitar la equivalencia para satisfacer horas de Asignatura Optativa en el Plan 2025 (Res. CS Nº 070/2025).",
+  },
+  {
+    targetId: "PPS",
     targetName: "Práctica Profesional Supervisada",
-    sourceIds: ["PPS"], // Práctica Profesional Supervisada (No existe en plan 2013 pero se deja como referencia)
+    sourceIds: ["PPS"],
     type: "DIRECTA",
   },
 ];

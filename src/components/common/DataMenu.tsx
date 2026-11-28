@@ -3,12 +3,14 @@ import { createPortal } from "react-dom";
 import {
   Settings,
   Download,
+  DownloadCloud,
   Upload,
   Trash2,
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
 import { useDataManagement } from "../../hooks/useDataManagement";
+import { usePWAInstall } from "../../hooks/usePWAInstall";
 import { useAppStore } from "../../store/useAppStore";
 import { ConfirmationModal } from "./ConfirmationModal";
 
@@ -24,6 +26,7 @@ export const DataMenu: React.FC = () => {
 
   const { exportData, importData, isImporting, isExporting } =
     useDataManagement();
+  const { isInstallable, install } = usePWAInstall();
   const resetProgress = useAppStore((state) => state.resetProgress);
 
   React.useEffect(() => {
@@ -67,7 +70,10 @@ export const DataMenu: React.FC = () => {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Gestión de datos y configuración"
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
         title="Gestión de Datos"
       >
         <Settings size={20} />
@@ -75,12 +81,30 @@ export const DataMenu: React.FC = () => {
       {isOpen && (
         <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden py-1 z-50 animate-fade-in origin-top-right">
           <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Datos y Configuración
             </span>
           </div>
 
           <div className="p-1 space-y-0.5">
+            {isInstallable && (
+              <button
+                onClick={() => {
+                  install();
+                  setIsOpen(false);
+                }}
+                className="sm:hidden w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-lg flex items-center gap-3 transition-colors"
+              >
+                <DownloadCloud size={16} className="text-indigo-500" />
+                <div>
+                  <span className="font-medium">Instalar Aplicación</span>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                    Usar sin conexión
+                  </p>
+                </div>
+              </button>
+            )}
+
             <button
               onClick={() => {
                 exportData();
@@ -94,7 +118,7 @@ export const DataMenu: React.FC = () => {
                 <span className="font-medium">
                   {isExporting ? "Exportando..." : "Exportar Backup"}
                 </span>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   Descargar progreso actual
                 </p>
               </div>
@@ -110,7 +134,7 @@ export const DataMenu: React.FC = () => {
                 <span className="font-medium">
                   {isImporting ? "Importando..." : "Restaurar Backup"}
                 </span>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   Cargar archivo .json
                 </p>
               </div>

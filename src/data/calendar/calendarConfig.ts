@@ -21,37 +21,53 @@ export type EventType =
   | "exam"
   | "personal";
 
-export const EVENT_COLORS: Record<EventType, string> = {
-  exam: "bg-blue-500 text-white", // Exámenes
-  holiday: "bg-red-500 text-white", // Feriados nacionales
-  academic: "bg-green-500 text-white", // Inicio/fin de clases y recesos
-  special: "bg-yellow-500 text-white", // Eventos institucionales o asuetos
-  personal: "bg-purple-500 text-white", // Notas personales del usuario
-};
+export interface CalendarEventStyle {
+  dot: string;
+  border: string;
+  badge: string;
+  legendLabel: string;
+  itemLabel: string;
+}
 
-// CALENDARIO 2025 [FINALIZADO]
-const events2025: GeneralEvent[] = [
-  { date: "2025-03-24", description: "Día de la Memoria", type: "holiday" },
-  { date: "2025-04-02", description: "Día del Veterano", type: "holiday" },
-  { date: "2025-05-01", description: "Día del Trabajador", type: "holiday" },
-  { date: "2025-05-25", description: "Revolución de Mayo", type: "holiday" },
-  { date: "2025-06-20", description: "Día de la Bandera", type: "holiday" },
-  {
-    date: "2025-07-09",
-    description: "Día de la Independencia",
-    type: "holiday",
+export const CALENDAR_EVENT_STYLES: Record<EventType, CalendarEventStyle> = {
+  academic: {
+    dot: "bg-blue-500",
+    border: "border-blue-500",
+    badge: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
+    legendLabel: "Académico",
+    itemLabel: "Académico",
   },
-  { date: "2025-08-17", description: "Gral. San Martín", type: "holiday" },
-  {
-    date: "2025-08-25",
-    description: "Inicio 2º Cuatrimestre",
-    type: "academic",
+  exam: {
+    dot: "bg-purple-500",
+    border: "border-purple-500",
+    badge:
+      "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
+    legendLabel: "Exámenes",
+    itemLabel: "Examen",
   },
-  { date: "2025-10-13", description: "Feriado Puente", type: "holiday" },
-  { date: "2025-11-20", description: "Soberanía Nacional", type: "holiday" },
-  { date: "2025-12-08", description: "Inmaculada Concepción", type: "holiday" },
-  { date: "2025-12-25", description: "Navidad", type: "holiday" },
-];
+  holiday: {
+    dot: "bg-rose-500",
+    border: "border-rose-500",
+    badge: "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300",
+    legendLabel: "Feriados",
+    itemLabel: "Feriado",
+  },
+  special: {
+    dot: "bg-amber-500",
+    border: "border-amber-500",
+    badge:
+      "bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300",
+    legendLabel: "Especial",
+    itemLabel: "Especial",
+  },
+  personal: {
+    dot: "bg-cyan-600",
+    border: "border-cyan-600",
+    badge: "bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-300",
+    legendLabel: "Personal",
+    itemLabel: "Nota Personal",
+  },
+};
 
 // CALENDARIO 2026
 
@@ -295,11 +311,11 @@ const events2027: GeneralEvent[] = [
   { date: "2027-01-01", description: "Año Nuevo", type: "holiday" },
   { date: "2027-02-08", description: "Carnaval (Est.)", type: "holiday" },
   { date: "2027-02-09", description: "Carnaval (Est.)", type: "holiday" },
+  { date: "2027-03-24", description: "Día de la Memoria", type: "holiday" },
 ];
 
 // Unificación de todos los años
 export const generalEvents: GeneralEvent[] = [
-  ...events2025,
   ...events2026,
   ...events2027,
 ];

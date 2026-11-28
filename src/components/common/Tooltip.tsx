@@ -1,25 +1,12 @@
 // -----------------------------------------------------------------------------
 // Tooltip.tsx
-// Componente Tooltip reutilizable con posicionamiento inteligente y soporte móvil
-// -----------------------------------------------------------------------------
-//
-// Este componente muestra un tooltip flotante sobre cualquier elemento hijo.
-// - Posiciona automáticamente el tooltip arriba y centrado respecto al trigger.
-// - Ajusta la posición para evitar desbordes de pantalla.
-// - Soporta visibilidad forzada (para mobile/touch).
-// - Usa portal para renderizar fuera del flujo normal del DOM.
+// Componente Tooltip reutilizable con posicionamiento inteligente, soporte móvil
+// y superficie 100% opaca en Modo Claro y Modo Oscuro.
 // -----------------------------------------------------------------------------
 
-import React, { useState, useRef, useLayoutEffect } from "react";
+import React, { useState, useRef, useLayoutEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 
-/**
- * Props del Tooltip
- * @property content Contenido a mostrar en el tooltip
- * @property children Elemento trigger (hover/click)
- * @property className Clases extra para el trigger
- * @property forceVisible Fuerza la visibilidad
- */
 interface TooltipProps {
   content: React.ReactNode;
   children: React.ReactNode;
@@ -34,66 +21,69 @@ const Tooltip: React.FC<TooltipProps> = ({
   forceVisible = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [coords, setCoords] = useState({ left: 0, top: 0 });
 
   const triggerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   const isVisible = isHovered || forceVisible;
 
-  const updatePosition = () => {
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      const top = rect.top - 6;
-      let left = rect.left + rect.width / 2;
+  const updatePosition = useCallback(() => {
+    const triggerEl = triggerRef.current;
+    const tooltipEl = tooltipRef.current;
+    if (!triggerEl || !tooltipEl) return;
 
-      if (tooltipRef.current) {
-        const tooltipRect = tooltipRef.current.getBoundingClientRect();
-        const windowWidth = window.innerWidth;
-        const padding = 10;
+    const rect = triggerEl.getBoundingClientRect();
+    const tooltipRect = tooltipEl.getBoundingClientRect();
+    const windowWidth = window.innerWidth;
+    const padding = 12;
 
-        if (left + tooltipRect.width / 2 > windowWidth - padding) {
-          left = windowWidth - tooltipRect.width / 2 - padding;
-        }
-        if (left - tooltipRect.width / 2 < padding) {
-          left = tooltipRect.width / 2 + padding;
-        }
-      }
-      setCoords({ top, left });
+    let left = rect.left + rect.width / 2;
+    let top = rect.top - 10;
+    let placeBelow = false;
+
+    if (left + tooltipRect.width / 2 > windowWidth - padding) {
+      left = windowWidth - tooltipRect.width / 2 - padding;
     }
-  };
+    if (left - tooltipRect.width / 2 < padding) {
+      left = tooltipRect.width / 2 + padding;
+    }
 
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-  };
+    // Si choca con el header fijo superior (~72px), mostrar debajo del elemento
+    if (rect.top - tooltipRect.height < 72) {
+      top = rect.bottom + 10;
+      placeBelow = true;
+    }
+
+    tooltipEl.style.top = `${top}px`;
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.transform = placeBelow
+      ? "translate(-50%, 0)"
+      : "translate(-50%, -100%)";
+  }, []);
 
   useLayoutEffect(() => {
-    if (isVisible) {
-      updatePosition();
+    if (!isVisible) return;
 
-      requestAnimationFrame(updatePosition);
+    updatePosition();
+    const rafId = requestAnimationFrame(updatePosition);
 
-      window.addEventListener("scroll", updatePosition);
-      window.addEventListener("resize", updatePosition);
-    }
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
 
     return () => {
-      window.removeEventListener("scroll", updatePosition);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", updatePosition, true);
       window.removeEventListener("resize", updatePosition);
     };
-  }, [isVisible, content]);
+  }, [isVisible, content, updatePosition]);
 
   return (
     <>
-      {/* Trigger del tooltip */}
       <div
         ref={triggerRef}
         className={`inline-block ${className}`}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         {children}
       </div>
@@ -104,13 +94,13 @@ const Tooltip: React.FC<TooltipProps> = ({
             ref={tooltipRef}
             role="tooltip"
             style={{
-              top: coords.top,
-              left: coords.left,
+              top: 0,
+              left: 0,
               transform: "translate(-50%, -100%)",
             }}
-            className="fixed z-[9999] pointer-events-none mb-1 w-56 sm:w-64 md:w-72 animate-fade-in overflow-hidden"
+            className="fixed z-[9999] pointer-events-none w-max max-w-[260px] sm:max-w-[300px]"
           >
-            <div className="bg-gray-900/95 backdrop-blur-sm text-white text-[10px] sm:text-xs rounded-xl p-2 sm:p-3 shadow-2xl border border-gray-700/50 break-words">
+            <div className="animate-tooltip-in bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 text-[11px] sm:text-xs rounded-xl p-3.5 shadow-[0_12px_32px_-4px_rgba(15,23,42,0.22)] dark:shadow-[0_14px_34px_-4px_rgba(0,0,0,0.75)] border border-gray-200 dark:border-gray-700 ring-1 ring-black/5 dark:ring-white/10 break-words leading-relaxed">
               {content}
             </div>
           </div>,

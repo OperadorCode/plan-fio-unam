@@ -1,28 +1,26 @@
 /**
  * Hook personalizado para la gestión integral del grafo de la carrera utilizando React Flow.
  *
- * Responsabilidades:
- * - Transformación de datos: Procesa el plan de estudios activo y filtra materias optativas seleccionadas.
- * - Sincronización de estado: Vincula el estado visual de los nodos con el progreso académico (aprobadas/regulares) del store global.
- * - Gestión de grafos: Maneja el estado de nodos y aristas, calculando correlatividades y criticidad de materias.
- * - Reactividad: Actualiza el layout y los estilos de los nodos ante cambios en el `courseStatus` o `careerId`.
- *
- * @param initialCoursesData - Estructura inicial de materias indexada por nivel/cuatrimestre.
- * @returns {Object} Estado de `nodes` y `edges`, y manejadores `onNodesChange` / `onEdgesChange`.
+ * Optimizado para máximo rendimiento:
+ * - Genera cabeceras de columna por año (yearHeader).
+ * - Incluye correlativas de cursada (regular y aprobada) y de examen final (final).
+ * - Evita re-renderizados masivos separando las aristas base del estado de interacción.
  */
 
 import { useMemo, useEffect } from "react";
 import {
   useNodesState,
-  useEdgesState,
   MarkerType,
   type Node,
   type Edge,
 } from "reactflow";
 import { useAppStore } from "../store/useAppStore";
-import { allPlans, getPlanForCareer } from "../data/careers";
+import { getCachedStudyPlan } from "../data/careers/planLoader";
 import type { Course, GraphCourse } from "../types";
-import { calculateCriticality } from "../utils/logic";
+import {
+  calculateCriticality,
+  getMissingPrerequisites,
+} from "../utils/logic";
 import { getRegimenOrderValue } from "../utils/courseUtils";
 
 export const useCareerGraph = (
@@ -33,10 +31,9 @@ export const useCareerGraph = (
   const courseStatus = useAppStore((state) => state.courseStatus);
   const selectedElectives = useAppStore((state) => state.selectedElectives);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
   const effectiveCoursesData = useMemo(() => {
-    const plan = allPlans[activePlanId] || getPlanForCareer(careerId);
+    const plan = getCachedStudyPlan(activePlanId, careerId);
 
     if (!initialCoursesData) return {};
     if (!plan) return initialCoursesData;
@@ -45,7 +42,7 @@ export const useCareerGraph = (
 
     Object.entries(initialCoursesData).forEach(([year, courses]) => {
       newMap[year] = courses.map((c) => {
-        const courseYear = parseInt(year) || 0;
+        const courseYear = parseInt(year, 10) || 0;
 
         if (c.isElectiveSlot && selectedElectives[c.id]) {
           const group = plan.electivesData?.[c.electiveGroup!];
@@ -75,15 +72,15 @@ export const useCareerGraph = (
   const baseGraph = useMemo(() => {
     if (!effectiveCoursesData) return { nodes: [], edges: [] };
 
-    const COLUMN_WIDTH = 450;
-    const ROW_HEIGHT = 200;
+    const COLUMN_WIDTH = 430;
+    const ROW_HEIGHT = 205;
     const START_X = 50;
 
     const columns: Record<number, GraphCourse[]> = {};
     const allCourses: GraphCourse[] = [];
 
     Object.entries(effectiveCoursesData).forEach(([yearKey, yearCourses]) => {
-      const year = parseInt(yearKey);
+      const year = parseInt(yearKey, 10);
       const validYear = isNaN(year) ? 6 : year;
 
       if (!columns[validYear]) columns[validYear] = [];
@@ -99,6 +96,22 @@ export const useCareerGraph = (
 
     sortedYears.forEach((year) => {
       const courses = columns[year];
+      const colX = START_X + (year - 1) * COLUMN_WIDTH;
+
+      newNodes.push({
+        id: `year-header-${year}`,
+        type: "yearHeader",
+        position: { x: colX, y: -35 },
+        zIndex: 5,
+        data: {
+          year,
+          count: courses.length,
+        },
+        draggable: false,
+        connectable: false,
+        selectable: false,
+      });
+
       courses.sort((a, b) => {
         return (
           getRegimenOrderValue(a.regimen) - getRegimenOrderValue(b.regimen)
@@ -106,8 +119,8 @@ export const useCareerGraph = (
       });
 
       courses.forEach((course, idx) => {
-        const x = START_X + (year - 1) * COLUMN_WIDTH;
-        const y = idx * ROW_HEIGHT + 50;
+        const x = colX;
+        const y = idx * ROW_HEIGHT + 45;
         const criticality = calculateCriticality(course.id, allCourses);
 
         newNodes.push({
@@ -116,12 +129,9 @@ export const useCareerGraph = (
           position: { x, y },
           zIndex: 10,
           data: {
-            course: course,
-            criticality: criticality,
+            course,
+            criticality,
             status: "pending",
-            isDimmed: false,
-            isHighlighted: false,
-            isSelected: false,
           },
           draggable: false,
           connectable: false,
@@ -131,38 +141,55 @@ export const useCareerGraph = (
     });
 
     const newEdges: Edge[] = [];
-    const nodeIds = new Set(newNodes.map((n) => n.id));
+    const courseNodeIds = new Set(allCourses.map((c) => c.id));
 
     allCourses.forEach((course) => {
+      const approvedToCourseSet = new Set(course.requiredApprovedToCourse || []);
+      const regularToCourseSet = new Set(course.requiredRegularToCourse || []);
+
       course.requiredRegularToCourse?.forEach((pid) => {
-        if (nodeIds.has(pid)) {
+        if (pid !== "ALL" && courseNodeIds.has(pid)) {
           newEdges.push({
             id: `${pid}-${course.id}-reg`,
             source: pid,
             target: course.id,
             type: "default",
             data: { type: "regular" },
-            animated: false,
-            style: { stroke: "#9ca3af", strokeWidth: 2, opacity: 0 },
-            markerEnd: { type: MarkerType.ArrowClosed, color: "#9ca3af" },
             focusable: false,
+            markerEnd: { type: MarkerType.ArrowClosed },
           });
         }
       });
 
       course.requiredApprovedToCourse?.forEach((pid) => {
-        if (nodeIds.has(pid)) {
+        if (pid !== "ALL" && courseNodeIds.has(pid)) {
           newEdges.push({
             id: `${pid}-${course.id}-aprob`,
             source: pid,
             target: course.id,
             type: "default",
             data: { type: "approved" },
-            animated: false,
-            zIndex: 0,
-            style: { stroke: "#9ca3af", strokeWidth: 2, opacity: 0 },
-            markerEnd: { type: MarkerType.ArrowClosed, color: "#9ca3af" },
             focusable: false,
+            markerEnd: { type: MarkerType.ArrowClosed },
+          });
+        }
+      });
+
+      course.requiredApprovedToFinal?.forEach((pid) => {
+        if (
+          pid !== "ALL" &&
+          courseNodeIds.has(pid) &&
+          !approvedToCourseSet.has(pid) &&
+          !regularToCourseSet.has(pid)
+        ) {
+          newEdges.push({
+            id: `${pid}-${course.id}-final`,
+            source: pid,
+            target: course.id,
+            type: "default",
+            data: { type: "final" },
+            focusable: false,
+            markerEnd: { type: MarkerType.ArrowClosed },
           });
         }
       });
@@ -174,53 +201,46 @@ export const useCareerGraph = (
   useEffect(() => {
     if (baseGraph.nodes.length === 0) return;
 
-    let isCancelled = false;
-
-    setNodes((prevNodes) => {
-      if (isCancelled) return prevNodes;
-
-      return baseGraph.nodes.map((baseNode) => ({
-        ...baseNode,
-        data: {
-          ...baseNode.data,
-          status: courseStatus[baseNode.id],
-          isDimmed:
-            prevNodes.find((n) => n.id === baseNode.id)?.data.isDimmed || false,
-          isHighlighted:
-            prevNodes.find((n) => n.id === baseNode.id)?.data.isHighlighted ||
-            false,
-          isSelected:
-            prevNodes.find((n) => n.id === baseNode.id)?.data.isSelected ||
-            false,
-        },
-      }));
-    });
-
-    setEdges((prevEdges) => {
-      if (isCancelled) return prevEdges;
-
-      const edgesChanged =
-        prevEdges.length !== baseGraph.edges.length ||
-        !prevEdges.every((e, i) => e.source === baseGraph.edges[i]?.source);
-
-      if (edgesChanged || prevEdges.length === 0) {
-        return baseGraph.edges;
+    const plan = getCachedStudyPlan(activePlanId, careerId) || null;
+    const byId: Record<string, Course> = {};
+    baseGraph.nodes.forEach((n) => {
+      if (n.type === "courseNode" && n.data?.course) {
+        byId[n.id] = n.data.course;
       }
-      return prevEdges;
     });
 
-    return () => {
-      isCancelled = true;
-    };
-  }, [baseGraph, courseStatus, setNodes, setEdges]);
+    setNodes(
+      baseGraph.nodes.map((baseNode) => {
+        if (baseNode.type !== "courseNode") return baseNode;
+        const st = courseStatus[baseNode.id] || "pending";
+        let isAvailable = st === "approved" || st === "regular";
+        if (!isAvailable && baseNode.data?.course) {
+          const m = getMissingPrerequisites(
+            baseNode.data.course,
+            true,
+            courseStatus,
+            byId,
+            plan
+          );
+          isAvailable = m.regular.length === 0 && m.approved.length === 0;
+        }
+        return {
+          ...baseNode,
+          data: {
+            ...baseNode.data,
+            status: st,
+            isAvailable,
+          },
+        };
+      })
+    );
+  }, [baseGraph.nodes, courseStatus, activePlanId, careerId, setNodes]);
 
   return {
     nodes,
-    edges,
+    edges: baseGraph.edges,
     setNodes,
-    setEdges,
     onNodesChange,
-    onEdgesChange,
     effectiveCoursesData,
   };
 };

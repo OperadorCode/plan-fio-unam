@@ -57,7 +57,7 @@ export const higiene2012: StudyPlan = {
     "2": [
       {
         id: "700",
-        name: "Hst I - Introducción",
+        name: "HST I - Introducción",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -66,7 +66,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "701",
-        name: "Hst II - Derecho del Trabajo",
+        name: "HST II - Derecho del Trabajo",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -75,7 +75,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "702",
-        name: "Hst III - Medicina del Trabajo",
+        name: "HST III - Medicina del Trabajo",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -84,7 +84,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "703",
-        name: "Hst IV - Establecimientos",
+        name: "HST IV - Establecimientos",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -93,7 +93,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "704",
-        name: "Hst V - Carga Térmica",
+        name: "HST V - Carga Térmica",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -102,7 +102,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "705",
-        name: "Hst VI - Contaminación Química",
+        name: "HST VI - Contaminación Química",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["111", "112", "113", "213", "011"],
@@ -111,7 +111,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "706",
-        name: "Hst VII - Radiaciones",
+        name: "HST VII - Radiaciones",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -120,7 +120,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "707",
-        name: "Hst VIII - Soldadura",
+        name: "HST VIII - Soldadura",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -129,7 +129,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "708",
-        name: "Hst IX - Iluminación y Color",
+        name: "HST IX - Iluminación y Color",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -138,7 +138,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "709",
-        name: "Hst X - Ruido",
+        name: "HST X - Ruido",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -147,7 +147,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "710",
-        name: "Hst Xi - Electricidad",
+        name: "HST XI - Electricidad",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -156,7 +156,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "711",
-        name: "Hst Xii - Máquinas y Herramientas",
+        name: "HST XII - Máquinas y Herramientas",
         regimen: "2º C.",
         hours: "-",
         requiredRegularToCourse: ["700", "701", "702", "703", "704", "705"],
@@ -167,7 +167,7 @@ export const higiene2012: StudyPlan = {
     "3": [
       {
         id: "712",
-        name: "Hst Xiii - Fuego",
+        name: "HST XIII - Fuego",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -176,7 +176,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "713",
-        name: "Hst Xiv - Elementos de Protección Personal",
+        name: "HST XIV - Elementos de Protección Personal",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -185,7 +185,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "714",
-        name: "Hst Xv - Selección y Capacitación de Personal",
+        name: "HST XV - Selección y Capacitación de Personal",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -194,7 +194,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "715",
-        name: "Hst Xvi - Costos e Indicadores",
+        name: "HST XVI - Costos e Indicadores",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -203,7 +203,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "716",
-        name: "Hst Xvii - Ergonomía",
+        name: "HST XVII - Ergonomía",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -212,7 +212,7 @@ export const higiene2012: StudyPlan = {
       },
       {
         id: "717",
-        name: "Hst Xviii - Trabajos Rurales",
+        name: "HST XVIII - Trabajos Rurales",
         regimen: "1º C.",
         hours: "-",
         requiredRegularToCourse: ["706", "707", "708", "709", "710", "711"],
@@ -298,7 +298,7 @@ export const higiene2012: StudyPlan = {
         name: "Tesis",
         regimen: "2º C.",
         hours: "-",
-        requiredRegularToCourse: [],
+        requiredRegularToCourse: ["719"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ALL"],
       },

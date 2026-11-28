@@ -1,186 +1,126 @@
-/**
- * Suite de pruebas unitarias para la lógica de validación de estados académicos.
- *
- * Evalúa la función `validateCourseStatus` verificando:
- * - Cumplimiento de correlatividades (cursar regular, cursar aprobado, rendir aprobado).
- * - Integridad referencial del estado académico (cascade delete) ante la falta de requisitos.
- * - Manejo de planes de estudio y estados de cursada/examen.
- *
- * @tooling Vitest
- */
-
 import { describe, it, expect } from "vitest";
 import { validateCourseStatus } from "./academicValidation";
-import type { StudyPlan, Course, CourseStatusMap } from "../types";
+import { allPlans } from "../data/careers";
+import type { CourseStatusMap } from "../types";
 
-const createCourse = (
-  id: string,
-  requiredRegularToCourse: string[] = [],
-  requiredApprovedToCourse: string[] = [],
-  requiredApprovedToFinal: string[] = []
-): Course => ({
-  id,
-  name: `Course ${id}`,
-  regimen: "Anual",
-  hours: 60,
-  requiredRegularToCourse,
-  requiredApprovedToCourse,
-  requiredApprovedToFinal,
-});
+describe("academicValidation con Planes Reales de la FIO", () => {
+  it("Plan 2013 (Civil): aplica bloqueo global de 1º año completo para cursar 3º año", () => {
+    const plan = allPlans["civil-2013"];
+    // Tomamos una materia de 3º año: aunque aprobemos sus correlativas directas, si falta una materia de 1º año sin relación directa (ej. CI122 Química o CI114), debe bloquearse
+    const year1Ids = plan.coursesData["1"].map((c) => c.id);
+    const year2Ids = plan.coursesData["2"].map((c) => c.id);
+    const target3 = plan.coursesData["3"][0];
 
-describe("academicValidation Logic", () => {
-  const mockPlan: StudyPlan = {
-    id: "test-plan",
-    careerId: "test-career",
-    name: "Test Plan",
-    year: 2024,
-    active: true,
-    coursesData: {
-      "1": [
-        createCourse("A"), // Sin previas
-        createCourse("B", ["A"]), // Requiere A regular
-        createCourse("C", [], ["A"]), // Requiere A aprobado (para cursar)
-        createCourse("D", [], [], ["A"]), // Requiere A aprobado (para rendir final, pero no para cursar)
-      ],
-    },
-    electivesData: {},
-  };
+    const partialStatus: CourseStatusMap = {};
+    // Aprobamos todas las de 1º y 2º EXCEPTO la última de 1º año (que no sea correlativa directa si es posible)
+    const unrelatedFirstYear = year1Ids.find(
+      (id) =>
+        !target3.requiredRegularToCourse.includes(id) &&
+        !target3.requiredApprovedToCourse.includes(id)
+    )!;
 
-  const emptyElectives = {};
-  const emptyExamPlan = {};
+    [...year1Ids, ...year2Ids].forEach((id) => {
+      if (id !== unrelatedFirstYear) partialStatus[id] = "approved";
+    });
+    partialStatus[target3.id] = "regular";
 
-  it("debería permitir aprobar una materia sin correlativas (A)", () => {
-    const initialStatus = { A: "approved" as const };
-    const result = validateCourseStatus(
-      initialStatus,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
+    const resBlocked = validateCourseStatus(partialStatus, plan, {}, {});
+    expect(resBlocked.courseStatus[target3.id]).toBeUndefined();
 
-    expect(result.courseStatus["A"]).toBe("approved");
+    // Al aprobar la materia faltante de 1º año, queda habilitada
+    partialStatus[unrelatedFirstYear] = "approved";
+    partialStatus[target3.id] = "regular";
+    const resAllowed = validateCourseStatus(partialStatus, plan, {}, {});
+    expect(resAllowed.courseStatus[target3.id]).toBe("regular");
   });
 
-  it("debería permitir regularizar B si A está regular", () => {
-    const initialStatus = {
-      A: "regular" as const,
-      B: "regular" as const,
-    };
-    const result = validateCourseStatus(
-      initialStatus,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
+  it("Plan 2025 (Civil): NO aplica el bloqueo global del Plan 2013; se rige solo por correlativas explícitas", () => {
+    const plan = allPlans["civil-2025"];
+    // Buscamos una materia de 3º año y aprobamos únicamente su cadena de correlativas explícitas
+    const target3 = plan.coursesData["3"][0];
+    const status: CourseStatusMap = {};
 
-    expect(result.courseStatus["B"]).toBe("regular");
+    // Aprobamos 1º y 2º excepto CI0125 (Ing. Civil y Producción) si no es previa directa de target3
+    [...plan.coursesData["1"], ...plan.coursesData["2"]].forEach((c) => {
+      if (c.id !== "CI0125") status[c.id] = "approved";
+    });
+    status[target3.id] = "regular";
+
+    const result = validateCourseStatus(status, plan, {}, {});
+    expect(result.courseStatus[target3.id]).toBe("regular");
   });
 
-  it("NO debería permitir regularizar B si A NO está regular (cascade delete)", () => {
-    const initialStatus = {
-      // A no tiene estado
-      B: "regular" as const,
-    };
-    const result = validateCourseStatus(
-      initialStatus,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
+  it("Computación 2018: valida correctamente la selección de optativas reales en slots ICO5I / ICO5II", () => {
+    const plan = allPlans["computacion-2018"];
+    // ICO523 (Seguridad en Sistemas) exige IC511 de 5º año regular; ICO524 (Modelos y Simulación) solo exige 3º año 2º C.
+    const optSeguridad = "ICO523";
+    const optModelos = "ICO524";
+
+    // Con 0% de avance, el slot ICO5I se depura
+    const emptyRes = validateCourseStatus(
+      { ICO5I: "regular" },
+      plan,
+      { ICO5I: optModelos },
+      {}
+    );
+    expect(emptyRes.courseStatus["ICO5I"]).toBeUndefined();
+
+    // Con 1º a 4º año aprobados (sin IC511 de 5º año): ICO523 sigue bloqueada, mientras que ICO524 sí puede aprobarse
+    const status1to4: CourseStatusMap = {};
+    ["1", "2", "3", "4"].forEach((y) =>
+      plan.coursesData[y].forEach((c) => {
+        status1to4[c.id] = "approved";
+      })
     );
 
-    expect(result.courseStatus["B"]).toBeUndefined(); // Se debió borrar
+    const blockedSeguridad = validateCourseStatus(
+      { ...status1to4, ICO5I: "regular" },
+      plan,
+      { ICO5I: optSeguridad },
+      {}
+    );
+    expect(blockedSeguridad.courseStatus["ICO5I"]).toBeUndefined();
+
+    const okRes = validateCourseStatus(
+      { ...status1to4, ICO5I: "approved" },
+      plan,
+      { ICO5I: optModelos },
+      { "dic-1-26": ["ICO5I"] }
+    );
+    expect(okRes.courseStatus["ICO5I"]).toBe("approved");
+    // Y limpia automáticamente ICO5I de la mesa de examen planificada al aprobarse
+    expect(okRes.examPlan["dic-1-26"]).not.toContain("ICO5I");
   });
 
-  it("debería permitir cursar C solo si A está APROBADA", () => {
-    // Caso 1: A regular -> C no debería poder cursarse
-    const status1 = {
-      A: "regular" as const,
-      C: "regular" as const,
-    };
-    const result1 = validateCourseStatus(
-      status1,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
-    expect(result1.courseStatus["C"]).toBeUndefined();
+  it("Electromecánica 2025: comodín 'ALL' en Proyecto Integrador (EM0515) excluye PPS de la condición de final sin ciclo", () => {
+    const plan = allPlans["electromecanica-2025"];
+    const status: CourseStatusMap = {};
 
-    // Caso 2: A approved -> C puede cursarse
-    const status2 = {
-      A: "approved" as const,
-      C: "regular" as const,
-    };
-    const result2 = validateCourseStatus(
-      status2,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
-    expect(result2.courseStatus["C"]).toBe("regular");
+    Object.values(plan.coursesData)
+      .flat()
+      .forEach((c) => {
+        if (c.id !== "EM0515" && c.id !== "PPS") {
+          status[c.id] = "approved";
+        }
+      });
+
+    // EM0515 pide PPS regular para cursar y ALL para final
+    status["PPS"] = "regular";
+    status["EM0515"] = "approved";
+
+    const result = validateCourseStatus(status, plan, {}, {});
+    expect(result.courseStatus["EM0515"]).toBe("approved");
   });
 
-  it("Cascada: Desaprobar A debería eliminar B y C", () => {
-    // Si borramos A...
-    // A estaba Approved.
-    // B necesita A regular (se borra porque A no existe).
-    // C necesita A approved (se borra porque A no existe).
-
-    const statusWithoutA = {
-      B: "regular" as const,
-      C: "approved" as const,
+  it("Degrada de 'approved' a 'regular' si falta un final correlativo ('requiredApprovedToFinal')", () => {
+    const plan = allPlans["civil-2025"];
+    // CI0121 (Álgebra 2) pide CI0111 regular para cursar y CI0111 aprobada para rendir final
+    const status: CourseStatusMap = {
+      CI0111: "regular",
+      CI0121: "approved",
     };
 
-    const result = validateCourseStatus(
-      statusWithoutA,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
-
-    expect(result.courseStatus["A"]).toBeUndefined();
-    expect(result.courseStatus["B"]).toBeUndefined();
-    expect(result.courseStatus["C"]).toBeUndefined();
-  });
-
-  it('Finales: Requiere correlativas ("requiredApprovedToFinal") aprobadas para aprobar final', () => {
-    // 'D' requiere 'A' aprobado SOLO para el final (requiredApprovedToFinal).
-    // Si 'A' está Regular, 'D' puede estar Regular (Step 2 pasa).
-    // Pero 'D' NO puede estar Approved (Step 3 falla).
-
-    const status = {
-      A: "regular" as const,
-      D: "approved" as const, // Intentamos aprobar D
-    };
-
-    const result = validateCourseStatus(
-      status,
-      mockPlan,
-      emptyElectives,
-      emptyExamPlan
-    );
-
-    // Se espera que D baje a 'regular' porque A no está aprobada
-    expect(result.courseStatus["D"]).toBe("regular");
-    expect(result.courseStatus["A"]).toBe("regular");
-  });
-
-  it("Debería limpiar exámenes si la materia se aprueba", () => {
-    const initialStatus: CourseStatusMap = { A: "pending" };
-    initialStatus["A"] = "approved";
-
-    const initialExamPlan = {
-      "period-1": ["A", "B"],
-    };
-
-    const result = validateCourseStatus(
-      initialStatus,
-      mockPlan,
-      emptyElectives,
-      initialExamPlan
-    );
-
-    expect(result.courseStatus["A"]).toBe("approved");
-    expect(result.examPlan["period-1"]).not.toContain("A");
-    expect(result.examPlan["period-1"]).toContain("B");
+    const result = validateCourseStatus(status, plan, {}, {});
+    expect(result.courseStatus["CI0121"]).toBe("regular");
   });
 });

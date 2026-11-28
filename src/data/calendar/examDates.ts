@@ -1,67 +1,10 @@
 // ================== FECHAS DE MESAS DE EXAMEN ==================
-// Fuente única de turnos oficiales para el planificador académico.
-// Cada objeto representa un turno de examen con rango de fechas y nombre visual.
+// Fuente de turnos oficiales para el planificador académico.
+// Si las fechas oficiales vencen, el usuario puede crear sus propios turnos locales desde la interfaz.
 
 import type { ExamDate } from "../../schemas/calendarSchemas";
 
-/**
- * =============================================================================
- * GUÍA PARA AGREGAR NUEVAS MESAS:
- * 1. Creá una nueva constante por año (ej: exams2027).
- * 2. Copiá la estructura de un examen existente.
- * 3. Asegurate de que 'start' y 'end' sean formato 'YYYY-MM-DD'.
- * 4. Agregá la nueva variable al array `examDates` al final.
- * =============================================================================
- */
-
-// --- 2025 (FINALIZADO) ---
-const exams2025: ExamDate[] = [
-  {
-    id: "may-25",
-    name: "Turno Mayo",
-    start: "2025-05-13",
-    end: "2025-05-17",
-    displayDates: "13/05 al 17/05",
-  },
-  {
-    id: "jul-1-25",
-    name: "1º Turno Julio",
-    start: "2025-07-01",
-    end: "2025-07-05",
-    displayDates: "01/07 al 05/07",
-  },
-  {
-    id: "jul-2-25",
-    name: "2º Turno Julio/Agosto",
-    start: "2025-07-29",
-    end: "2025-08-02",
-    displayDates: "29/07 al 02/08",
-  },
-  {
-    id: "sep-25",
-    name: "Turno Septiembre",
-    start: "2025-09-16",
-    end: "2025-09-20",
-    displayDates: "16/09 al 20/09",
-  },
-  {
-    id: "nov-25",
-    name: "1º Turno Noviembre",
-    start: "2025-11-25",
-    end: "2025-11-29",
-    displayDates: "25/11 al 29/11",
-  },
-  {
-    id: "dic-25",
-    name: "2º Turno Diciembre 2025",
-    start: "2025-12-16",
-    end: "2025-12-20",
-    displayDates: "16/12 al 20/12",
-  },
-];
-
 const exams2026: ExamDate[] = [
-  // --- INICIO 2026 ---
   {
     id: "feb-1-26",
     name: "1º Turno Febrero",
@@ -128,7 +71,6 @@ const exams2026: ExamDate[] = [
 ];
 
 const exams2027: ExamDate[] = [
-  // --- INICIO 2027 ---
   {
     id: "feb-1-27",
     name: "7º Turno Febrero 2027",
@@ -152,4 +94,4 @@ const exams2027: ExamDate[] = [
   },
 ];
 
-export const examDates: ExamDate[] = [...exams2025, ...exams2026, ...exams2027];
+export const examDates: ExamDate[] = [...exams2026, ...exams2027];

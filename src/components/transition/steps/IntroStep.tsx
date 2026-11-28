@@ -132,7 +132,7 @@ export const IntroStep: React.FC<IntroStepProps> = ({ intermediateTitle }) => {
             </h4>
             <p className="text-sm text-center text-gray-600 dark:text-gray-400">
               Podés terminar en el Plan 2013 o migrar voluntariamente. Tenés
-              mesas de examen aseguradas hasta el 2031.
+              mesas de examen aseguradas hasta marzo de 2032.
             </p>
           </div>
         </div>

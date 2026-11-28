@@ -43,6 +43,7 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
         onClick={() =>
           window.dispatchEvent(new CustomEvent("open-command-palette"))
         }
+        aria-label="Buscar materia (Ctrl+K)"
         className="p-2 text-blue-600 dark:text-gray-400 hover:bg-blue-50 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
         title="Buscar Materia (Ctrl+K)"
       >

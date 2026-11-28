@@ -1,58 +1,64 @@
 /**
- * Hook personalizado para gestionar el ciclo de vida de instalación de una Progressive Web App (PWA).
- *
- * Funcionalidades:
- * - Captura el evento `beforeinstallprompt` para determinar si la app es instalable.
- * - Monitorea el evento `appinstalled` para limpiar el estado tras una instalación exitosa.
- * - Expone una función `install` para disparar manualmente el prompt nativo del navegador.
- *
- * @returns {Object}
- * - `deferredPrompt`: El evento de instalación almacenado.
- * - `isInstallable`: Booleano que indica si el prompt de instalación puede ser mostrado.
- * - `install`: Función asíncrona para ejecutar la lógica de instalación.
+ * Hook compartido para gestionar el ciclo de vida de instalación de la PWA.
+ * Usa un store externo único a nivel de módulo para evitar listeners duplicados
+ * entre HeaderActions e InstallPrompt.
  */
 
-import { useState, useEffect, useCallback } from "react";
-
+import { useCallback, useSyncExternalStore } from "react";
 import type { BeforeInstallPromptEvent } from "../types";
 
+let sharedDeferredPrompt: BeforeInstallPromptEvent | null = null;
+const subscribers = new Set<() => void>();
+let initialized = false;
+
+const notify = () => {
+  subscribers.forEach((cb) => cb());
+};
+
+const ensureInitialized = () => {
+  if (initialized || typeof window === "undefined") return;
+  initialized = true;
+
+  window.addEventListener("beforeinstallprompt", (e: Event) => {
+    const promptEvent = e as BeforeInstallPromptEvent;
+    promptEvent.preventDefault();
+    sharedDeferredPrompt = promptEvent;
+    notify();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    sharedDeferredPrompt = null;
+    notify();
+  });
+};
+
+const subscribe = (callback: () => void) => {
+  ensureInitialized();
+  subscribers.add(callback);
+  return () => {
+    subscribers.delete(callback);
+  };
+};
+
+const getSnapshot = () => sharedDeferredPrompt !== null;
+const getServerSnapshot = () => false;
+
 export const usePWAInstall = () => {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstallable, setIsInstallable] = useState(false);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const promptEvent = e as BeforeInstallPromptEvent;
-      promptEvent.preventDefault();
-      setDeferredPrompt(promptEvent);
-      setIsInstallable(true);
-    };
-
-    const installedHandler = () => {
-      setDeferredPrompt(null);
-      setIsInstallable(false);
-    };
-
-    window.addEventListener("beforeinstallprompt", handler);
-    window.addEventListener("appinstalled", installedHandler);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handler);
-      window.removeEventListener("appinstalled", installedHandler);
-    };
-  }, []);
+  const isInstallable = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
 
   const install = useCallback(async () => {
-    if (!deferredPrompt) return;
+    if (!sharedDeferredPrompt) return false;
 
-    deferredPrompt.prompt();
-
-    await deferredPrompt.userChoice;
-
-    setDeferredPrompt(null);
-    setIsInstallable(false);
-  }, [deferredPrompt]);
+    sharedDeferredPrompt.prompt();
+    const choice = await sharedDeferredPrompt.userChoice;
+    sharedDeferredPrompt = null;
+    notify();
+    return choice.outcome === "accepted";
+  }, []);
 
   return { isInstallable, install };
 };

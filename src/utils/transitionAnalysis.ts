@@ -15,26 +15,26 @@ interface MigrationSimulation {
 }
 
 const calculateEquivalencies = (
-  approvedIds2013: string[],
+  sourceStatusIds: string[],
   rules: EquivalenceRule[]
-): { newApproved: string[]; matchedSourceIds: string[] } => {
-  const newApproved: string[] = [];
+): { newMatchedTargets: string[]; matchedSourceIds: string[] } => {
+  const newMatchedTargets: string[] = [];
   const matchedSourceIds: string[] = [];
 
   rules.forEach((eq) => {
-    if (eq.sourceIds.length === 0) return;
+    if (eq.sourceIds.length === 0 || !eq.targetId || eq.targetId === "-") return;
 
     const hasAllSources = eq.sourceIds.every((id) =>
-      approvedIds2013.includes(id)
+      sourceStatusIds.includes(id)
     );
 
     if (hasAllSources) {
-      newApproved.push(eq.targetId);
+      newMatchedTargets.push(eq.targetId);
       matchedSourceIds.push(...eq.sourceIds);
     }
   });
 
-  return { newApproved, matchedSourceIds };
+  return { newMatchedTargets, matchedSourceIds };
 };
 
 export const simulateMigration = (
@@ -44,7 +44,7 @@ export const simulateMigration = (
   targetPlan: StudyPlan,
   intermediateTitleFlag: keyof Course
 ): MigrationSimulation => {
-  const { newApproved: equivalenciesFound, matchedSourceIds } =
+  const { newMatchedTargets: equivalenciesFound, matchedSourceIds } =
     calculateEquivalencies(approvedIdsMixed, equivalencies);
 
   const allCourses2025 = Object.values(targetPlan.coursesData).flat();
@@ -55,23 +55,35 @@ export const simulateMigration = (
   );
 
   const finalApproved2025 = Array.from(
-    new Set([...equivalenciesFound, ...directlyApproved2025])
+    new Set(
+      [...equivalenciesFound, ...directlyApproved2025].filter((id) =>
+        all2025Ids.has(id)
+      )
+    )
   );
+  const approved2025Set = new Set(finalApproved2025);
 
   const uniqueMatched = new Set(matchedSourceIds);
   const lostCourses = approvedIdsMixed.filter(
     (id) => !uniqueMatched.has(id) && !all2025Ids.has(id)
   );
 
-  const { newApproved: equivalenciesFoundRegular } =
-    calculateEquivalencies(regularIdsMixed, equivalencies);
+  const combinedRegularOrApprovedIds = Array.from(
+    new Set([...approvedIdsMixed, ...regularIdsMixed])
+  );
+  const { newMatchedTargets: equivalenciesFoundRegular } =
+    calculateEquivalencies(combinedRegularOrApprovedIds, equivalencies);
 
   const directlyRegular2025 = regularIdsMixed.filter((id) =>
     all2025Ids.has(id)
   );
 
   const finalRegular2025 = Array.from(
-    new Set([...equivalenciesFoundRegular, ...directlyRegular2025])
+    new Set(
+      [...equivalenciesFoundRegular, ...directlyRegular2025].filter(
+        (id) => all2025Ids.has(id) && !approved2025Set.has(id)
+      )
+    )
   );
 
   const gainedTitles = checkAllTitles(
@@ -82,7 +94,7 @@ export const simulateMigration = (
 
   const total2025 = allCourses2025.length;
   const pending2025 = allCourses2025
-    .filter((c) => !finalApproved2025.includes(c.id))
+    .filter((c) => !approved2025Set.has(c.id))
     .map((c) => c.id);
 
   return {

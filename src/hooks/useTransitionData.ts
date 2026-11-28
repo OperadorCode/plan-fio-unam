@@ -1,89 +1,63 @@
-import { civilEquivalencias } from "../data/careers/civil/equivalencias";
-import { civil2025 } from "../data/careers/civil/plan2025";
-import { creditos2025 as creditosCivil } from "../data/careers/civil/creditos2025";
-import { electromecanicaEquivalencias } from "../data/careers/electromecanica/equivalencias";
-import { electromecanica2025 } from "../data/careers/electromecanica/plan2025";
-import { creditos2025 as creditosElectromecanica } from "../data/careers/electromecanica/creditos2025";
-import { electronicaEquivalencias } from "../data/careers/electronica/equivalencias";
-import { electronica2025 } from "../data/careers/electronica/plan2025";
-import { creditos2025 as creditosElectronica } from "../data/careers/electronica/creditos2025";
-import { industrialEquivalencias } from "../data/careers/industrial/equivalencias";
-import { industrial2025 } from "../data/careers/industrial/plan2025";
-import { creditos2025 as creditosIndustrial } from "../data/careers/industrial/creditos2025";
+import { useEffect, useState } from "react";
 import { useAppStore } from "../store/useAppStore";
-import type { StudyPlan, Course, EquivalenceRule } from "../types";
-import type { CreditSystemData } from "../types/creditSystem";
+import { TRANSITION_METADATA } from "../data/careers/metadata";
+import {
+  getCachedTransitionBundle,
+  loadTransitionBundle,
+  type LoadedTransitionBundle,
+} from "../data/careers/planLoader";
 
-export interface TransitionData {
-  equivalencies: EquivalenceRule[];
-  targetPlan: StudyPlan;
-  creditsData: CreditSystemData;
-  intermediateTitle: string;
-  intermediateTitleFlag: keyof Course;
-  sourcePlanYear: number;
-  config: {
-    targetPlanId: string;
-  };
-}
+export type TransitionData = LoadedTransitionBundle;
 
-const transitionRegistry: Record<string, TransitionData> = {
-  civil: {
-    equivalencies: civilEquivalencias,
-    targetPlan: civil2025,
-    creditsData: creditosCivil,
-    intermediateTitle:
-      "Técnico/a Universitario/a en Laboratorio de Obras Civiles",
-    intermediateTitleFlag: "isTULOC",
-    sourcePlanYear: 2013,
-    config: {
-      targetPlanId: "civil-2025",
-    },
-  },
-  electromecanica: {
-    equivalencies: electromecanicaEquivalencias,
-    targetPlan: electromecanica2025,
-    creditsData: creditosElectromecanica,
-    intermediateTitle: "Técnico Universitario en Electrotecnia y Metrología",
-    intermediateTitleFlag: "isTUEM",
-    sourcePlanYear: 2013,
-    config: {
-      targetPlanId: "electromecanica-2025",
-    },
-  },
-  electronica: {
-    equivalencies: electronicaEquivalencias,
-    targetPlan: electronica2025,
-    creditsData: creditosElectronica,
-    intermediateTitle:
-      "Técnico Universitario en Electrónica de Automatización",
-    intermediateTitleFlag: "isTUEA",
-    sourcePlanYear: 2013,
-    config: {
-      targetPlanId: "electronica-2025",
-    },
-  },
-  industrial: {
-    equivalencies: industrialEquivalencias,
-    targetPlan: industrial2025,
-    creditsData: creditosIndustrial,
-    intermediateTitle:
-      "Técnico Universitario en Gestión de Procesos de Producción",
-    intermediateTitleFlag: "isTUGPP",
-    sourcePlanYear: 2013,
-    config: {
-      targetPlanId: "industrial-2025",
-    },
-  },
-};
-
-export const useTransitionData = () => {
+export const useTransitionData = (loadBundle: boolean = false) => {
   const careerId = useAppStore((state) => state.careerId);
+  const meta = TRANSITION_METADATA[careerId];
+  const hasTransition = Boolean(meta);
 
-  const data = transitionRegistry[careerId];
+  const cached = getCachedTransitionBundle(careerId);
+  const [loadedEntry, setLoadedEntry] = useState<{
+    careerId: string;
+    bundle: LoadedTransitionBundle | undefined;
+  } | null>(null);
+
+  const resolvedData =
+    cached ||
+    (loadedEntry?.careerId === careerId ? loadedEntry.bundle : undefined);
+
+  const loading = Boolean(
+    loadBundle &&
+      hasTransition &&
+      !cached &&
+      loadedEntry?.careerId !== careerId
+  );
+
+  useEffect(() => {
+    if (!loadBundle || !hasTransition || getCachedTransitionBundle(careerId)) {
+      return;
+    }
+
+    let cancelled = false;
+
+    loadTransitionBundle(careerId)
+      .then((loaded) => {
+        if (cancelled) return;
+        setLoadedEntry({ careerId, bundle: loaded || undefined });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedEntry({ careerId, bundle: undefined });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [careerId, loadBundle, hasTransition]);
 
   return {
-    hasTransition: !!data && data.equivalencies.length > 0,
-    data,
+    hasTransition,
+    meta,
+    data: resolvedData,
+    loading,
   };
 };
-

@@ -20,7 +20,7 @@ export const SidebarFooter: React.FC<SidebarFooterProps> = ({ isOpen }) => {
             transition={{ duration: 0.2 }}
             className="text-[10px] text-gray-400 dark:text-gray-500 text-center"
           >
-            Planificador FIO v1.0
+            Planificador FIO v2.0
           </motion.div>
         )}
       </AnimatePresence>

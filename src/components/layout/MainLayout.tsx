@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Sidebar } from "./Sidebar";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { BottomNavBar } from "./BottomNavBar";
 import type { TabId } from "../../types/navigation";
+
+const Sidebar = lazy(() => import("./Sidebar"));
 
 interface Tab {
   id: TabId;
@@ -26,6 +27,13 @@ export const MainLayout = ({
   onTabChange,
   tabs,
 }: MainLayoutProps) => {
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth >= 768;
+    }
+    return false;
+  });
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window !== "undefined") {
       return window.innerWidth > 1024;
@@ -41,7 +49,9 @@ export const MainLayout = ({
         clearTimeout(resizeTimeoutRef.current);
       }
       resizeTimeoutRef.current = setTimeout(() => {
-        if (window.innerWidth < 768) {
+        const desktopNow = window.innerWidth >= 768;
+        setIsDesktop(desktopNow);
+        if (!desktopNow) {
           setIsSidebarOpen(false);
         }
       }, 150);
@@ -57,14 +67,25 @@ export const MainLayout = ({
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 font-sans">
-      <Sidebar
-        activeTab={activeTab}
-        onTabChange={onTabChange}
-        isOpen={isSidebarOpen}
-        toggle={() => setIsSidebarOpen(!isSidebarOpen)}
-        tabs={tabs}
-        className="hidden md:flex border-r border-gray-200 dark:border-gray-800"
-      />
+      {isDesktop && (
+        <Suspense
+          fallback={
+            <aside
+              style={{ width: isSidebarOpen ? 280 : 80 }}
+              className="hidden md:flex bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 h-full flex-shrink-0"
+            />
+          }
+        >
+          <Sidebar
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+            isOpen={isSidebarOpen}
+            toggle={() => setIsSidebarOpen(!isSidebarOpen)}
+            tabs={tabs}
+            className="hidden md:flex border-r border-gray-200 dark:border-gray-800"
+          />
+        </Suspense>
+      )}
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">

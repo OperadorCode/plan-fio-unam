@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Search, GraduationCap } from "lucide-react";
-import { useAppStore } from "../../store/useAppStore";
 import { useHoverContext } from "../../context/HoverContext";
-import { getPlanForCareer } from "../../data/careers";
+import { usePlanContext } from "../../context/PlanContext";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import CommandPaletteErrorBoundary from "./CommandPaletteErrorBoundary";
+import type { StudyPlan } from "../../types";
 
-export const CommandPalette: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const CommandPalette: React.FC<{ defaultOpen?: boolean }> = ({
+  defaultOpen = false,
+}) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const [query, setQuery] = useState("");
 
-  const careerId = useAppStore((state) => state.careerId);
+  const { currentPlan } = usePlanContext();
   const { setHoveredCourseId } = useHoverContext();
 
   useKeyboardShortcuts([
@@ -59,7 +61,8 @@ export const CommandPalette: React.FC = () => {
             <input
               autoFocus
               type="text"
-              placeholder="Buscar materia..."
+              placeholder="Buscar materia u optativa..."
+              aria-label="Buscar materia u optativa"
               className="flex-1 bg-transparent border-none outline-none text-gray-800 dark:text-gray-100 placeholder-gray-400 text-lg"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -72,7 +75,7 @@ export const CommandPalette: React.FC = () => {
           <div className="overflow-y-auto p-2">
             <CourseList
               query={query}
-              careerId={careerId}
+              plan={currentPlan}
               close={() => setIsOpen(false)}
             />
           </div>
@@ -82,20 +85,55 @@ export const CommandPalette: React.FC = () => {
   );
 };
 
+interface SearchEntry {
+  id: string;
+  name: string;
+  regimen: string;
+  targetElementId: string;
+  isElectiveOption: boolean;
+}
+
 const CourseList: React.FC<{
   query: string;
-  careerId: string;
+  plan: StudyPlan | null;
   close: () => void;
-}> = ({ query, careerId, close }) => {
+}> = ({ query, plan, close }) => {
   const { setHoveredCourseId } = useHoverContext();
 
   const filteredCourses = useMemo(() => {
-    if (!query.trim()) return [];
+    if (!query.trim() || !plan) return [];
 
-    const plan = getPlanForCareer(careerId);
-    if (!plan) return [];
+    const mainCourses = Object.values(plan.coursesData).flat();
+    const slotByGroup: Record<string, string> = {};
+    mainCourses.forEach((c) => {
+      if (c.isElectiveSlot && c.electiveGroup && !slotByGroup[c.electiveGroup]) {
+        slotByGroup[c.electiveGroup] = c.id;
+      }
+    });
 
-    const courses = Object.values(plan.coursesData).flat();
+    const entries: SearchEntry[] = mainCourses.map((c) => ({
+      id: c.id,
+      name: c.name,
+      regimen: c.regimen,
+      targetElementId: c.id,
+      isElectiveOption: false,
+    }));
+
+    if (plan.electivesData) {
+      Object.entries(plan.electivesData).forEach(([group, opts]) => {
+        const fallbackSlotId = slotByGroup[group];
+        opts.forEach((opt) => {
+          entries.push({
+            id: opt.id,
+            name: opt.name,
+            regimen: `${opt.regimen} • Optativa`,
+            targetElementId: fallbackSlotId || opt.id,
+            isElectiveOption: true,
+          });
+        });
+      });
+    }
+
     const normalize = (text: string) =>
       text
         .toLowerCase()
@@ -104,7 +142,7 @@ const CourseList: React.FC<{
 
     const normalizedQuery = normalize(query);
 
-    return courses
+    return entries
       .filter((c) => {
         const normalizedName = normalize(c.name);
         const normalizedId = c.id.toLowerCase();
@@ -113,13 +151,19 @@ const CourseList: React.FC<{
           normalizedId.includes(normalizedQuery)
         );
       })
-      .slice(0, 10); // Limite de 10 resultados
-  }, [query, careerId]);
+      .slice(0, 10);
+  }, [query, plan]);
 
-  const handleSelect = (courseId: string) => {
-    setHoveredCourseId(courseId);
+  const handleSelect = (entry: SearchEntry) => {
+    setHoveredCourseId(entry.targetElementId);
     window.dispatchEvent(
-      new CustomEvent("navigate-to-course", { detail: { courseId } })
+      new CustomEvent("navigate-to-course", {
+        detail: {
+          courseId: entry.id,
+          targetElementId: entry.targetElementId,
+          isElectiveOption: entry.isElectiveOption,
+        },
+      })
     );
     close();
   };
@@ -134,8 +178,8 @@ const CourseList: React.FC<{
 
   if (!query) {
     return (
-      <div className="p-4 text-center text-gray-400 text-xs">
-        Escribe para buscar...
+      <div className="p-4 text-center text-gray-500 text-xs">
+        Escribí el nombre o código de una materia...
       </div>
     );
   }
@@ -145,7 +189,7 @@ const CourseList: React.FC<{
       {filteredCourses.map((course) => (
         <button
           key={course.id}
-          onClick={() => handleSelect(course.id)}
+          onClick={() => handleSelect(course)}
           className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 flex items-center justify-between group transition-colors focus:bg-gray-100 dark:focus:bg-gray-700"
         >
           <div className="flex items-center gap-3">
@@ -156,7 +200,7 @@ const CourseList: React.FC<{
               <div className="font-medium text-gray-800 dark:text-gray-200">
                 {course.name}
               </div>
-              <div className="text-xs text-gray-400">
+              <div className="text-xs text-gray-500 dark:text-gray-400">
                 {course.id} • {course.regimen}
               </div>
             </div>
@@ -166,3 +210,5 @@ const CourseList: React.FC<{
     </div>
   );
 };
+
+export default CommandPalette;

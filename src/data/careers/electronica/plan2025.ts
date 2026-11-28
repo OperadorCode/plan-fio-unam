@@ -5,7 +5,7 @@ export const electronica2025: StudyPlan = {
   careerId: "electronica",
   name: "Ingeniería Electrónica (Plan 2025)",
   year: 2025,
-  active: false,
+  active: true,
   coursesData: {
     "1": [
       {
@@ -113,7 +113,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CB",
         isBUI: true,
-
         requiredRegularToCourse: ["ET0121", "ET0122"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ET0121", "ET0122"],
@@ -137,7 +136,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CB",
         isBUI: true,
-
         requiredRegularToCourse: ["ET0111", "ET0112", "ET0122"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ET0111", "ET0112"],
@@ -185,7 +183,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CB",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0123", "ET0211", "ET0212"],
         requiredApprovedToCourse: ["ET0122"],
         requiredApprovedToFinal: ["ET0123", "ET0211", "ET0212"],
@@ -235,7 +232,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TB",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0213", "ET0222"],
         requiredApprovedToCourse: ["ET0121"],
         requiredApprovedToFinal: ["ET0121", "ET0213", "ET0222"],
@@ -295,7 +291,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TB",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0311", "ET0313"],
         requiredApprovedToCourse: ["ET0212"],
         requiredApprovedToFinal: ["ET0222", "ET0311"],
@@ -319,7 +314,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TB",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0222", "ET0224"],
         requiredApprovedToCourse: ["ET0212"],
         requiredApprovedToFinal: ["ET0222", "ET0224"],
@@ -333,7 +327,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CC",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0211", "ET0214"],
         requiredApprovedToCourse: ["ET0213"],
         requiredApprovedToFinal: ["ET0213", "ET0214"],
@@ -345,7 +338,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0311", "ET0324"],
         requiredApprovedToCourse: ["ET0224"],
         requiredApprovedToFinal: ["ET0311", "ET0324"],
@@ -369,7 +361,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CC",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0321"],
         requiredApprovedToCourse: ["ET0213"],
         requiredApprovedToFinal: ["ET0321"],
@@ -381,7 +372,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0222", "ET0321"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ET0313"],
@@ -393,7 +383,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0312", "ET0323", "ET0413"],
         requiredApprovedToCourse: ["ET0221"],
         requiredApprovedToFinal: ["ET0312", "ET0413"],
@@ -405,7 +394,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0314", "ET0322"],
         requiredApprovedToCourse: [],
         requiredApprovedToFinal: ["ET0314", "ET0322"],
@@ -417,7 +405,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TB",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0323", "ET0413"],
         requiredApprovedToCourse: ["ET0213", "ET0314"],
         requiredApprovedToFinal: ["ET0213", "ET0323", "ET0413"],
@@ -429,7 +416,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0415"],
         requiredApprovedToCourse: ["ET0313"],
         requiredApprovedToFinal: ["ET0313", "ET0415"],
@@ -443,7 +429,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0421", "ET0423"],
         requiredApprovedToCourse: ["ET0311"],
         requiredApprovedToFinal: ["ET0311", "ET0421"],
@@ -455,7 +440,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0421", "ET0422", "ET0424"],
         requiredApprovedToCourse: ["ET0311", "ET0322"],
         requiredApprovedToFinal: ["ET0311", "ET0422", "ET0421"],
@@ -467,10 +451,24 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CC",
         isBUI: false,
-
-        requiredRegularToCourse: ["ET0411", "ET0414", "ET0421", "ET0422", "ET0423", "ET0424"],
+        requiredRegularToCourse: [
+          "ET0411",
+          "ET0414",
+          "ET0421",
+          "ET0422",
+          "ET0423",
+          "ET0424",
+        ],
         requiredApprovedToCourse: ["ET0311", "ET0312", "ET0313", "ET0314"],
-        requiredApprovedToFinal: ["ET0311", "ET0411", "ET0414", "ET0421", "ET0422", "ET0423", "ET0424"],
+        requiredApprovedToFinal: [
+          "ET0311",
+          "ET0411",
+          "ET0414",
+          "ET0421",
+          "ET0422",
+          "ET0423",
+          "ET0424",
+        ],
       },
       {
         id: "ET0521",
@@ -479,7 +477,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "CC",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0411", "ET0414"],
         requiredApprovedToCourse: ["ET0321"],
         requiredApprovedToFinal: ["ET0321", "ET0411", "ET0414"],
@@ -491,7 +488,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0511", "ET0512", "ET0513"],
         requiredApprovedToCourse: ["ET0421", "ET0422", "ET0423", "ET0424"],
         requiredApprovedToFinal: ["ALL"],
@@ -503,7 +499,6 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0511"],
         requiredApprovedToCourse: ["ET0312", "ET0412"],
         requiredApprovedToFinal: ["ET0412", "ET0511"],
@@ -515,10 +510,68 @@ export const electronica2025: StudyPlan = {
         hours: "-",
         block: "TA",
         isBUI: false,
-
         requiredRegularToCourse: ["ET0412", "ET0421", "ET0423", "ET0512"],
-        requiredApprovedToCourse: ["ET0312", "ET0313"],
+        requiredApprovedToCourse: ["ET0312", "ET0323"],
         requiredApprovedToFinal: ["ET0511", "ET0512", "ET0513"],
+      },
+      {
+        id: "OP",
+        name: "Optativa",
+        regimen: "2º C.",
+        hours: "-",
+        block: "TA",
+        isBUI: false,
+        requiredRegularToCourse: [],
+        requiredApprovedToCourse: [
+          "ET0311",
+          "ET0312",
+          "ET0313",
+          "ET0314",
+          "ET0321",
+          "ET0322",
+          "ET0323",
+          "ET0324",
+        ],
+        requiredApprovedToFinal: [
+          "ET0311",
+          "ET0312",
+          "ET0313",
+          "ET0314",
+          "ET0321",
+          "ET0322",
+          "ET0323",
+          "ET0324",
+        ],
+      },
+      {
+        id: "PPS",
+        name: "Práctica Profesional Supervisada",
+        regimen: "Anual",
+        hours: "-",
+        block: "TA",
+        isBUI: false,
+        requiredRegularToCourse: [
+          "ET0411",
+          "ET0412",
+          "ET0413",
+          "ET0414",
+          "ET0415",
+          "ET0421",
+          "ET0422",
+          "ET0423",
+          "ET0424",
+        ],
+        requiredApprovedToCourse: [
+          "ET0311",
+          "ET0312",
+          "ET0313",
+          "ET0314",
+          "ET0321",
+          "ET0322",
+          "ET0323",
+          "ET0324",
+        ],
+        requiredApprovedToFinal: [],
       },
     ],
   },

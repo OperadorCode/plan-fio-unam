@@ -3,10 +3,13 @@ import {
   isApproved,
   isRegular,
   getMissingPrerequisites,
+  getGlobalBlockMissing,
+  checkPrerequisites,
   buildUnlocksMap,
   calculateCriticality,
   getAllPrerequisites,
 } from "./logic";
+import { allPlans } from "../data/careers";
 import type { Course, CourseStatusMap } from "../types";
 
 describe("logic.ts - Lógica de Negocio Académica", () => {
@@ -234,6 +237,60 @@ describe("logic.ts - Lógica de Negocio Académica", () => {
       const map = buildUnlocksMap(planCourses);
       // A desbloquea B (para regular)
       expect(map["A"]["B"].has("para Cursar (Regular)")).toBe(true);
+    });
+
+    it("checkPrerequisites con 'ALL' debe excluir la propia materia y PPS/PPP", () => {
+      const coursesWithPPS: Course[] = [
+        ...planCourses,
+        {
+          id: "PPS",
+          name: "PPS",
+          regimen: "Anual",
+          hours: 200,
+          requiredRegularToCourse: [],
+          requiredApprovedToCourse: [],
+          requiredApprovedToFinal: [],
+        },
+        {
+          id: "TF",
+          name: "Trabajo Final",
+          regimen: "Anual",
+          hours: 200,
+          requiredRegularToCourse: [],
+          requiredApprovedToCourse: [],
+          requiredApprovedToFinal: ["ALL"],
+        },
+      ];
+      const statusWithoutPPS: CourseStatusMap = {
+        A: "approved",
+        B: "approved",
+        C: "approved",
+      };
+      expect(
+        checkPrerequisites(
+          ["ALL"],
+          isApproved,
+          statusWithoutPPS,
+          "TF",
+          coursesWithPPS
+        )
+      ).toBe(true);
+    });
+
+    it("getGlobalBlockMissing reporta bloqueos en planes 2013 y no aplica en planes 2025 ni Higiene", () => {
+      const civil13 = allPlans["civil-2013"];
+      const civil25 = allPlans["civil-2025"];
+      const higiene = allPlans["licenciatura-2012"];
+
+      expect(
+        getGlobalBlockMissing(civil13.coursesData["4"][0], {}, civil13).length
+      ).toBeGreaterThan(0);
+      expect(
+        getGlobalBlockMissing(civil25.coursesData["4"][0], {}, civil25)
+      ).toHaveLength(0);
+      expect(
+        getGlobalBlockMissing(higiene.coursesData["4"][0], {}, higiene)
+      ).toHaveLength(0);
     });
   });
 });

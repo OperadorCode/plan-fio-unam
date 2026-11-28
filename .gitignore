@@ -1,4 +1,4 @@
-# Logs
+# Logs y archivos temporales
 logs
 *.log
 npm-debug.log*
@@ -6,24 +6,52 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+*.tmp
+*.temp
+*.bak
 
-node_modules
-dist
-dist-ssr
+# Dependencias y artefactos de compilación / test
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vitest/
+*.tsbuildinfo
+*.lhr.json
+playwright-report/
+test-results/
 *.local
 
-# Wiki local
+# Documentación interna, PDFs oficiales y backups de prueba (nunca subir a GitHub)
 docs/
+Planes_Estudio/
+*.pdf
+*-backup-*.json
 
-# Environment variables
+# Variables de entorno, tokens y configuraciones sensibles locales
 .env*
 !.env.example
+.npmrc
+*.pem
+*.key
+.wrangler/
+.dev.vars
+.dev.vars.*
 
-# Editor directories and files
+# Directores de editores, asistentes de IA y sistema operativo
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+.gemini/
+.agent/
+.claude/
+.cursor/
+*.code-workspace
 .DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
 *.suo
 *.ntvs*
 *.njsproj

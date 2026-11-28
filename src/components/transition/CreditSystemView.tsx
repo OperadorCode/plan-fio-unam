@@ -18,6 +18,7 @@ interface CreditSystemViewProps {
   regularCodes?: string[];
   intermediateTitleName?: string;
   intermediateTitleFlag?: keyof Course;
+  buiCourseCodes?: string[];
 }
 
 export const CreditSystemView: React.FC<CreditSystemViewProps> = ({
@@ -26,6 +27,7 @@ export const CreditSystemView: React.FC<CreditSystemViewProps> = ({
   regularCodes = [],
   intermediateTitleName,
   intermediateTitleFlag,
+  buiCourseCodes,
 }) => {
   const { bloques_conocimiento, plan_de_estudios, totales_plan_estudios } =
     creditData;
@@ -44,7 +46,8 @@ export const CreditSystemView: React.FC<CreditSystemViewProps> = ({
     creditData,
     approvedCodes,
     intermediateTitleName,
-    intermediateTitleFlag
+    intermediateTitleFlag,
+    buiCourseCodes
   );
 
   const getBlockColor = (sigla: string) => {

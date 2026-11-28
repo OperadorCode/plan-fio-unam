@@ -5,7 +5,7 @@ import { useTransitionData } from "./useTransitionData";
 
 export const useMigrationLogic = () => {
   const { courseStatus, migrateToPlan, activePlanId } = useAppStore();
-  const { data: transitionData, hasTransition } = useTransitionData();
+  const { data: transitionData, hasTransition, loading } = useTransitionData(true);
   const [isMigrating, setIsMigrating] = useState(false);
 
   const approvedCourses = useMemo(
@@ -45,22 +45,21 @@ export const useMigrationLogic = () => {
     migrateToPlan(
       transitionData.config.targetPlanId,
       simulation.courses2025Approved,
-      simulation.courses2025Regular
+      simulation.courses2025Regular,
+      transitionData.targetPlan
     );
     setIsMigrating(false);
   }, [transitionData, simulation, migrateToPlan, isMigrating]);
 
   return {
     isMigrating,
-
+    loading,
     transitionData,
     hasTransition,
     approvedCourses,
     regularCourses,
     simulation,
     isAlreadyMigrated,
-
     performMigration,
   };
 };
-

@@ -1,14 +1,14 @@
 {
   "name": "planificador-fio-unam",
-  "version": "1.0.0",
-  "description": "Planificador académico para la Facultad de Ingeniería de Oberá (UNaM). Gestión de correlatividades, planes de estudio y calendario de exámenes.",
+  "version": "2.0.0",
+  "description": "Planificador académico autónomo y de código abierto para la Facultad de Ingeniería de Oberá (UNaM). Gestión de correlatividades, planes de estudio y calendario de exámenes.",
   "author": "OperadorCode",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/OperadorCode/plan-fio-unam.git"
   },
-  "homepage": "https://planfio.org/",
+  "homepage": "https://github.com/OperadorCode/plan-fio-unam#readme",
   "keywords": [
     "planificador",
     "fio",

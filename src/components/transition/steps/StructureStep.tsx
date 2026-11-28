@@ -9,6 +9,7 @@ interface StructureStepProps {
   regularCodes?: string[];
   intermediateTitleName: string;
   intermediateTitleFlag: keyof Course;
+  buiCourseCodes?: string[];
 }
 
 export const StructureStep: React.FC<StructureStepProps> = ({
@@ -17,6 +18,7 @@ export const StructureStep: React.FC<StructureStepProps> = ({
   regularCodes = [],
   intermediateTitleName,
   intermediateTitleFlag,
+  buiCourseCodes,
 }) => {
   return (
     <div className="animate-fade-in space-y-6">
@@ -35,6 +37,7 @@ export const StructureStep: React.FC<StructureStepProps> = ({
         regularCodes={regularCodes}
         intermediateTitleName={intermediateTitleName}
         intermediateTitleFlag={intermediateTitleFlag}
+        buiCourseCodes={buiCourseCodes}
       />
     </div>
   );

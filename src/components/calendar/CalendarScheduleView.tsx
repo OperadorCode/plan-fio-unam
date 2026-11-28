@@ -3,28 +3,12 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Tag } from "lucide-react";
 import type { UnifiedEvent } from "../../hooks/useCalendarEvents";
-import type { EventType } from "../../data/calendar/calendarConfig";
+import { CALENDAR_EVENT_STYLES } from "../../data/calendar/calendarConfig";
 
 interface CalendarScheduleViewProps {
   events: UnifiedEvent[];
   onSelectDate: (date: Date) => void;
 }
-
-const TYPE_LABELS: Record<string, string> = {
-  academic: "Académico",
-  exam: "Examen",
-  holiday: "Feriado",
-  special: "Especial",
-  personal: "Nota Personal",
-};
-
-const BORDER_COLORS: Record<EventType | "personal", string> = {
-  academic: "border-blue-500",
-  exam: "border-purple-500",
-  holiday: "border-green-500",
-  special: "border-orange-500",
-  personal: "border-pink-500",
-};
 
 export const CalendarScheduleView = memo(
   ({ events, onSelectDate }: CalendarScheduleViewProps) => {
@@ -63,6 +47,7 @@ export const CalendarScheduleView = memo(
                   const dateObj = new Date(ev.date + "T12:00:00");
                   const dayNum = dateObj.getDate();
                   const dayName = format(dateObj, "EEEE", { locale: es }); // "lunes"
+                  const style = CALENDAR_EVENT_STYLES[ev.type];
 
                   return (
                     <div
@@ -70,8 +55,9 @@ export const CalendarScheduleView = memo(
                       onClick={() =>
                         onSelectDate(new Date(ev.date + "T12:00:00"))
                       }
-                      className={`group flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer border-l-4 ${BORDER_COLORS[ev.type]
-                        }`}
+                      className={`group flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer border-l-4 ${
+                        style.border
+                      }`}
                     >
                       <div className="flex flex-col items-center min-w-[3rem]">
                         <span className="text-xs text-gray-500 dark:text-gray-400 capitalize">
@@ -88,10 +74,10 @@ export const CalendarScheduleView = memo(
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 flex items-center gap-1`}
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1 ${style.badge}`}
                           >
                             <Tag size={10} />
-                            {TYPE_LABELS[ev.type] || ev.type}
+                            {style?.itemLabel || ev.type}
                           </span>
                         </div>
                       </div>

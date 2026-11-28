@@ -3,7 +3,7 @@ import { Clock, Trash2, Tag, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { UnifiedEvent } from "../../hooks/useCalendarEvents";
-import type { EventType } from "../../data/calendar/calendarConfig";
+import { CALENDAR_EVENT_STYLES } from "../../data/calendar/calendarConfig";
 
 interface CalendarAgendaProps {
   selectedDate: Date;
@@ -11,14 +11,6 @@ interface CalendarAgendaProps {
   onAddEvent: (dateKey: string, text: string) => void;
   onDeleteEvent: (dateKey: string, index: number) => void;
 }
-
-const BORDER_COLORS: Record<EventType | "personal", string> = {
-  academic: "border-blue-500",
-  exam: "border-purple-500",
-  holiday: "border-green-500",
-  special: "border-orange-500",
-  personal: "border-pink-500",
-};
 
 export const CalendarAgenda = memo(
   ({
@@ -29,7 +21,7 @@ export const CalendarAgenda = memo(
   }: CalendarAgendaProps) => {
     const [newEventText, setNewEventText] = useState("");
 
-    const dateKey = selectedDate.toISOString().split("T")[0];
+    const dateKey = format(selectedDate, "yyyy-MM-dd");
 
     const eventsForDay = events.filter((e) => e.date === dateKey);
 
@@ -63,33 +55,23 @@ export const CalendarAgenda = memo(
               <div
                 key={idx}
                 className={`group pl-3 border-l-4 ${
-                  BORDER_COLORS[ev.type]
+                  CALENDAR_EVENT_STYLES[ev.type].border
                 } bg-white dark:bg-gray-800 p-2 rounded-r-md shadow-sm text-sm flex justify-between items-start transition-all hover:shadow-md`}
               >
                 <div>
                   <p className="text-gray-800 dark:text-gray-200 font-medium leading-snug">
                     {ev.description}
                   </p>
-                  <p className="text-xs text-gray-500 capitalize mt-0.5 flex items-center gap-1">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
                     <Tag size={10} />
-                    {ev.type === "personal"
-                      ? "Nota Personal"
-                      : ev.type === "holiday"
-                      ? "Feriado"
-                      : ev.type === "academic"
-                      ? "Académico"
-                      : ev.type === "exam"
-                      ? "Examen"
-                      : ev.type === "special"
-                      ? "Especial"
-                      : ev.type}
+                    {CALENDAR_EVENT_STYLES[ev.type]?.itemLabel || ev.type}
                   </p>
                 </div>
 
                 {ev.type === "personal" && (
                   <button
                     onClick={() => handleDelete(ev.date, ev.originalIndex)}
-                    className="text-gray-400 hover:text-red-500 p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="text-gray-400 hover:text-red-500 p-1 rounded opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                     title="Eliminar nota"
                     aria-label={`Eliminar nota: ${ev.description}`}
                   >

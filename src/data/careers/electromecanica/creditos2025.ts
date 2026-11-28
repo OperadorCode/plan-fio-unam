@@ -155,6 +155,7 @@ export const creditos2025 = {
           nombre: "Inglés 2",
           HPS: 3, HPT: 45, HAT: 45, CHT: 90, CRE: 3,
           bloque: "CC",
+          isTUEM: true,
         },
         {
           cuatrimestre: "2º C.",
@@ -162,18 +163,19 @@ export const creditos2025 = {
           nombre: "Matemática Aplicada",
           HPS: 6, HPT: 90, HAT: 113, CHT: 203, CRE: 6,
           bloque: "CB",
+          isTUEM: true,
         },
         {
           cuatrimestre: "2º C.",
           codigo: "EM0224",
-          nombre: "Termodinamica",
+          nombre: "Termodinámica",
           HPS: 6, HPT: 90, HAT: 135, CHT: 225, CRE: 7,
           bloque: "TB",
         },
         {
           cuatrimestre: "2º C.",
           codigo: "EM0225",
-          nombre: "Mecanica Racional",
+          nombre: "Mecánica Racional",
           HPS: 4, HPT: 60, HAT: 90, CHT: 150, CRE: 5,
           bloque: "TB",
         },
@@ -195,6 +197,7 @@ export const creditos2025 = {
           nombre: "Electrónica y Control",
           HPS: 4, HPT: 60, HAT: 120, CHT: 180, CRE: 6,
           bloque: "TA",
+          isTUEM: true,
         },
         {
           cuatrimestre: "1º C.",
@@ -216,6 +219,7 @@ export const creditos2025 = {
           nombre: "Electrotecnia",
           HPS: 7, HPT: 105, HAT: 157, CHT: 262, CRE: 8,
           bloque: "TB",
+          isTUEM: true,
         },
         {
           cuatrimestre: "2º C.",
@@ -230,6 +234,7 @@ export const creditos2025 = {
           nombre: "Higiene, Seguridad y Medio Ambiente",
           HPS: 5, HPT: 75, HAT: 75, CHT: 150, CRE: 5,
           bloque: "CC",
+          isTUEM: true,
         },
         {
           cuatrimestre: "2º C.",
@@ -237,6 +242,7 @@ export const creditos2025 = {
           nombre: "Máquinas Eléctricas",
           HPS: 7, HPT: 105, HAT: 210, CHT: 315, CRE: 10,
           bloque: "TA",
+          isTUEM: true,
         },
         {
           cuatrimestre: "2º C.",
@@ -244,6 +250,7 @@ export const creditos2025 = {
           nombre: "Mediciones y Metrología",
           HPS: 7, HPT: 105, HAT: 210, CHT: 315, CRE: 10,
           bloque: "TA",
+          isTUEM: true,
         },
       ],
     },
@@ -274,7 +281,7 @@ export const creditos2025 = {
         {
           cuatrimestre: "1º C.",
           codigo: "EM0414",
-          nombre: "Máquinas e Intalaciones Térmicas 1",
+          nombre: "Máquinas e Instalaciones Térmicas 1",
           HPS: 5, HPT: 75, HAT: 150, CHT: 225, CRE: 7,
           bloque: "TA",
         },

@@ -26,8 +26,8 @@ export const creditos2025 = {
       sigla: "TA",
       nombre: "Tecnologías Aplicadas",
       coeficiente_k: 2.0,
-      horas_totales_bloque: 1155,
-      creditos_totales_bloque: 124,
+      horas_totales_bloque: 1440,
+      creditos_totales_bloque: 150,
     },
     {
       sigla: "CC",
@@ -376,13 +376,31 @@ export const creditos2025 = {
           HPS: 6, HPT: 90, HAT: 180, CHT: 270, CRE: 9,
           bloque: "TA",
         },
+        {
+          cuatrimestre: "2º C.",
+          codigo: "OP",
+          nombre: "Optativa",
+          HPS: 9, HPT: 135, HAT: 270, CHT: 405, CRE: 14,
+          bloque: "TA",
+        },
+      ],
+    },
+    {
+      anio: "Final",
+      asignaturas: [
+        {
+          codigo: "PPS",
+          nombre: "Práctica Profesional Supervisada",
+          HPS: null, HPT: 150, HAT: 300, CHT: 450, CRE: 12,
+          bloque: "TA",
+        },
       ],
     },
   ],
   totales_plan_estudios: {
-    HPT_total: 3375,
-    HAT_total: 5145,
-    CHT_total: 8520,
-    CRE_total: 274,
+    HPT_total: 3660,
+    HAT_total: 5715,
+    CHT_total: 9375,
+    CRE_total: 300,
   },
 };

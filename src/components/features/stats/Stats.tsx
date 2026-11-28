@@ -64,10 +64,10 @@ const Stats: React.FC<StatsProps> = ({
   if (variant === "dashboard") {
     return (
       <div
-        className={`w-full grid grid-cols-1 lg:grid-cols-4 gap-6 items-center ${className}`}
+        className={`w-full grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 items-center ${className}`}
       >
-        <div className="flex items-center gap-6 lg:col-span-1">
-          <div className="relative w-28 h-28 flex-shrink-0">
+        <div className="flex items-center gap-4 sm:gap-6 lg:col-span-1">
+          <div className="relative w-20 h-20 sm:w-28 sm:h-28 flex-shrink-0">
             <svg
               viewBox="0 0 36 36"
               className="w-full h-full transform -rotate-90"
@@ -99,79 +99,79 @@ const Stats: React.FC<StatsProps> = ({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-gray-900 dark:text-white">
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 {Math.round(approvedPct)}%
               </span>
             </div>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
               Progreso
             </h2>
             <div className="flex flex-col gap-1 mt-1">
-              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                 <span className="w-2 h-2 rounded-full bg-green-500"></span>{" "}
-                Aprobadas
+                Aprobadas ({Math.round(approvedPct)}%)
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                 <span className="w-2 h-2 rounded-full bg-yellow-400"></span>{" "}
-                Regulares
+                Regulares ({Math.round(regularPct)}%)
               </div>
             </div>
           </div>
         </div>
-        <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
-            <span className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">
+        <div className="lg:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 sm:p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
+            <span className="text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
               Aprobadas
             </span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="flex items-end gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tabular-nums">
                 {stats.approved}
               </span>
-              <span className="text-xs text-green-700 font-medium mb-1">
+              <span className="text-[11px] text-green-700 dark:text-green-400 font-medium mb-0.5">
                 Materias
               </span>
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
-            <span className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 sm:p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
+            <span className="text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
               Regulares
             </span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="flex items-end gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tabular-nums">
                 {stats.regular}
               </span>
-              <span className="text-xs text-yellow-700 font-medium mb-1">
+              <span className="text-[11px] text-yellow-700 dark:text-yellow-400 font-medium mb-0.5">
                 Materias
               </span>
             </div>
           </div>
 
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
-            <span className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 sm:p-4 border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
+            <span className="text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
               Pendientes
             </span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="flex items-end gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tabular-nums">
                 {stats.pending}
               </span>
-              <span className="text-xs text-gray-600 font-medium mb-1">
+              <span className="text-[11px] text-gray-600 dark:text-gray-400 font-medium mb-0.5">
                 Materias
               </span>
             </div>
           </div>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-900/30 flex flex-col justify-center">
-            <span className="text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 sm:p-4 border border-blue-100 dark:border-blue-900/30 flex flex-col justify-center">
+            <span className="text-blue-600 dark:text-blue-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
               Total
             </span>
-            <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+            <div className="flex items-end gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-300 tabular-nums">
                 {stats.total}
               </span>
-              <span className="text-xs text-blue-700 dark:text-blue-400/80 font-medium mb-1">
+              <span className="text-[11px] text-blue-700 dark:text-blue-400/80 font-medium mb-0.5">
                 Materias
               </span>
             </div>

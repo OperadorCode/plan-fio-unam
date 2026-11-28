@@ -5,7 +5,7 @@ export const electronica2013: StudyPlan = {
   careerId: "electronica",
   name: "Ingeniería Electrónica",
   year: 2013,
-  active: true,
+  active: false,
   coursesData: {
     "1": [
       {
@@ -356,7 +356,7 @@ export const electronica2013: StudyPlan = {
         hours: 120,
         requiredRegularToCourse: ["ET444", "ET445", "ET446"],
         requiredApprovedToCourse: ["ET441", "ET442", "ET443", "ET468"],
-        requiredApprovedToFinal: ["ET111", "ET112", "ET121", "ET122", "ET131", "ET161", "ET211", "ET213", "ET221", "ET241", "ET212", "ET242", "ET243", "ET261", "ET342", "ET343", "ET344", "ET345", "ET339", "ET346", "ET347", "ET365", "ET441", "ET442", "ET443", "ET468", "ET444", "ET445", "ET446", "ET469", "ET541", "ET542", "ET462", "ET466", "ET543", "ET544", "ET545"],
+        requiredApprovedToFinal: ["ALL"],
       },
       {
         id: "PPS",

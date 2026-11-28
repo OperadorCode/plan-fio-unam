@@ -1,50 +1,43 @@
 import { memo } from "react";
-import type { EventType } from "../../data/calendar/calendarConfig";
+import {
+  CALENDAR_EVENT_STYLES,
+  type EventType,
+} from "../../data/calendar/calendarConfig";
 
 interface CalendarLegendProps {
   visibleTypes: Record<string, boolean>;
   onToggleType: (type: string) => void;
 }
 
-const LEGEND_COLORS: Record<EventType | "personal", string> = {
-  academic: "bg-blue-500",
-  exam: "bg-purple-500",
-  holiday: "bg-green-500",
-  special: "bg-orange-500",
-  personal: "bg-pink-500",
-};
-
-const LEGEND_LABELS: Record<EventType | "personal", string> = {
-  academic: "Académico",
-  exam: "Exámenes",
-  holiday: "Feriados",
-  special: "Especial",
-  personal: "Personal",
-};
+const LEGEND_ORDER: EventType[] = [
+  "academic",
+  "exam",
+  "holiday",
+  "special",
+  "personal",
+];
 
 export const CalendarLegend = memo(
   ({ visibleTypes, onToggleType }: CalendarLegendProps) => {
     return (
       <div className="px-4 pb-4 flex flex-wrap justify-center gap-2 sm:gap-3 border-b border-gray-100 dark:border-gray-700">
-        {Object.keys(LEGEND_COLORS).map((key) => {
-          const k = key as EventType | "personal";
-          const isVisible = visibleTypes[key];
+        {LEGEND_ORDER.map((k) => {
+          const isVisible = visibleTypes[k];
+          const style = CALENDAR_EVENT_STYLES[k];
           return (
             <button
               key={k}
-              onClick={() => onToggleType(key)}
+              onClick={() => onToggleType(k)}
               aria-pressed={isVisible}
-              className={`flex items-center gap-1.5 px-2 py-1 rounded-full transition-all duration-300 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all duration-200 border ${
                 isVisible
-                  ? "bg-gray-100 dark:bg-gray-700 opacity-100"
-                  : "opacity-50 grayscale"
+                  ? "bg-gray-100 dark:bg-gray-700/80 border-gray-200 dark:border-gray-600 opacity-100"
+                  : "bg-transparent border-transparent opacity-45 grayscale hover:opacity-70"
               }`}
             >
-              <span
-                className={`w-2 h-2 rounded-full ${LEGEND_COLORS[k]}`}
-              ></span>
-              <span className="text-[10px] text-gray-600 dark:text-gray-300 font-medium">
-                {LEGEND_LABELS[k]}
+              <span className={`w-2 h-2 rounded-full ${style.dot}`}></span>
+              <span className="text-[11px] text-gray-700 dark:text-gray-200 font-medium">
+                {style.legendLabel}
               </span>
             </button>
           );

@@ -41,7 +41,7 @@ export const Sidebar = ({
         h-full
         relative
         z-30
-        transition-width duration-300 ease-in-out
+        transition-[width] duration-300 ease-in-out
         ${className}
       `}
     >
@@ -57,3 +57,5 @@ export const Sidebar = ({
     </motion.aside>
   );
 };
+
+export default Sidebar;
